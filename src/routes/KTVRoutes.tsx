@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Route, Navigate } from 'react-router-dom';
-import KTVDashboard from '../pages/KTV/KTVDashboard';
-import KTVLapBienBan from '../pages/KTV/KTVLapBienBan';
-import KTVBienBan from '../pages/KTV/KTVBienBan';
+
+const KTVDashboard = lazy(() => import('../pages/KTV/KTVDashboard'));
+const KTVLapBienBan = lazy(() => import('../pages/KTV/KTVLapBienBan'));
+const KTVBienBan = lazy(() => import('../pages/KTV/KTVBienBan'));
 
 export const ktvRouteElements = (
   <React.Fragment>

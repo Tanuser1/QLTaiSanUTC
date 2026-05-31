@@ -34,6 +34,7 @@ const REPORT_STATUS = {
     1: 'pending',
     2: 'approved',
     3: 'rejected',
+    4: 'completed',
 };
 
 const LIQUIDATION_STATUS = {
@@ -270,6 +271,7 @@ function mapSupportRequest(row) {
         assignedTo:       row.NguoiXuLy    ?? null,
         processedAt:      row.NgayXuLy     ?? null,
         rejectionReason:  row.LyDoTuChoi   ?? null,
+        closeReason:      row.LyDoDong     ?? null,
         createdAt:        row.NgayTao,
         // joined
         assetCode:        row.MaQuanLy     ?? null,

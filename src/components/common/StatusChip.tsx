@@ -23,7 +23,7 @@ export const StatusChip: React.FC<StatusChipProps> = ({ status, label, className
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xl text-[11px] font-semibold tracking-wide ${className}`}
       style={{ backgroundColor: config.bg, color: config.text }}
     >
-      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: config.dot }} />
+      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: config.dot }} />
       {label ?? config.label}
     </span>
   );

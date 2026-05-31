@@ -87,8 +87,8 @@ const AddUserModal: React.FC<{ onClose: () => void; onSaved: () => void }> = ({ 
     }
   };
 
-  const inputCls = 'w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none transition-colors';
-  const labelCls = 'block text-xs font-semibold text-[#44474c] mb-1.5';
+  const inputCls = 'w-full px-3 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none transition-colors';
+  const labelCls = 'block text-xs font-semibold text-on-surface-variant mb-1.5';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -99,17 +99,17 @@ const AddUserModal: React.FC<{ onClose: () => void; onSaved: () => void }> = ({ 
         style={{ maxHeight: '90vh', boxShadow: '0px 12px 40px rgba(0,0,0,0.22)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e1e3e4] flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-variant shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}>
-              <Users size={18} className="text-[#26a69a]" />
+              <Users size={18} className="text-status-active" />
             </div>
             <div>
               <h2 className="font-manrope font-bold text-base text-[#191c1d] leading-tight">Thêm người dùng</h2>
-              <p className="text-xs text-[#74777d]">Tạo tài khoản mới trong hệ thống</p>
+              <p className="text-xs text-outline">Tạo tài khoản mới trong hệ thống</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors">
+          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -121,17 +121,17 @@ const AddUserModal: React.FC<{ onClose: () => void; onSaved: () => void }> = ({ 
           )}
 
           <div>
-            <label className={labelCls}>Họ tên <span className="text-[#ba1a1a]">*</span></label>
+            <label className={labelCls}>Họ tên <span className="text-error">*</span></label>
             <input type="text" value={form.HoTen} onChange={e => set('HoTen', e.target.value)} placeholder="Nguyễn Văn A" required className={inputCls} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Tên đăng nhập <span className="text-[#ba1a1a]">*</span></label>
+              <label className={labelCls}>Tên đăng nhập <span className="text-error">*</span></label>
               <input type="text" value={form.TenDangNhap} onChange={e => set('TenDangNhap', e.target.value)} placeholder="nguyenvana" required className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Mật khẩu <span className="text-[#ba1a1a]">*</span></label>
+              <label className={labelCls}>Mật khẩu <span className="text-error">*</span></label>
               <div className="relative">
                 <input
                   type={showPwd ? 'text' : 'password'}
@@ -142,7 +142,7 @@ const AddUserModal: React.FC<{ onClose: () => void; onSaved: () => void }> = ({ 
                   minLength={6}
                   className={inputCls + ' pr-9'}
                 />
-                <button type="button" onClick={() => setShowPwd(p => !p)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#74777d] hover:text-[#44474c]">
+                <button type="button" onClick={() => setShowPwd(p => !p)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface-variant">
                   {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
@@ -178,8 +178,8 @@ const AddUserModal: React.FC<{ onClose: () => void; onSaved: () => void }> = ({ 
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl flex-shrink-0">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-[#44474c] border border-[#c4c6cd] rounded-lg hover:bg-[#f3f4f5] transition-colors">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl shrink-0">
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-on-surface-variant border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors">
             Huỷ
           </button>
           <button
@@ -262,17 +262,17 @@ const UserManagementPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}>
-            <Users size={20} className="text-[#26a69a]" />
+            <Users size={20} className="text-status-active" />
           </div>
           <div>
             <h1 className="font-manrope font-bold text-xl text-[#191c1d]">Quản lý người dùng</h1>
-            <p className="text-xs text-[#74777d]">Tổng cộng {total.toLocaleString('vi-VN')} tài khoản</p>
+            <p className="text-xs text-outline">Tổng cộng {total.toLocaleString('vi-VN')} tài khoản</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchData}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-[#44474c] border border-[#c4c6cd] hover:bg-[#f3f4f5] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors"
           >
             <RefreshCw size={14} />
             Làm mới
@@ -292,16 +292,16 @@ const UserManagementPage: React.FC = () => {
       <div className="bg-white rounded-xl overflow-hidden flex flex-col" style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
 
         {/* Toolbar */}
-        <div className="px-5 py-3.5 border-b border-[#f3f4f5] flex flex-wrap items-center gap-3">
+        <div className="px-5 py-3.5 border-b border-surface-container-low flex flex-wrap items-center gap-3">
           {/* Search */}
-          <div className="relative flex items-center min-w-[220px] flex-1 max-w-xs">
-            <Search size={14} className="absolute left-3 text-[#74777d] pointer-events-none" />
+          <div className="relative flex items-center min-w-55 flex-1 max-w-xs">
+            <Search size={14} className="absolute left-3 text-outline pointer-events-none" />
             <input
               type="text"
               value={keyword}
               onChange={e => handleSearch(e.target.value)}
               placeholder="Tìm tên, username, email..."
-              className="w-full pl-8 pr-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg bg-[#f8f9fa] focus:bg-white focus:border-[#26a69a] outline-none transition-colors"
+              className="w-full pl-8 pr-3 py-1.5 text-sm border border-outline-variant rounded-lg bg-[#f8f9fa] focus:bg-white focus:border-status-active outline-none transition-colors"
             />
           </div>
 
@@ -309,7 +309,7 @@ const UserManagementPage: React.FC = () => {
           <select
             value={filterRole}
             onChange={e => handleRoleFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] outline-none"
+            className="px-3 py-1.5 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active outline-none"
           >
             <option value="">Tất cả vai trò</option>
             {ROLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -319,14 +319,14 @@ const UserManagementPage: React.FC = () => {
           <select
             value={filterStatus}
             onChange={e => handleStatusFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] outline-none"
+            className="px-3 py-1.5 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active outline-none"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="1">Hoạt động</option>
             <option value="0">Bị khóa</option>
           </select>
 
-          <span className="ml-auto text-xs text-[#74777d]">{total} người dùng</span>
+          <span className="ml-auto text-xs text-outline">{total} người dùng</span>
         </div>
 
         {/* Table */}
@@ -349,24 +349,24 @@ const UserManagementPage: React.FC = () => {
             <tbody>
               {loading ? (
                 Array.from({ length: 6 }).map((_, i) => (
-                  <tr key={i} className="border-b border-[#f3f4f5] animate-pulse">
+                  <tr key={i} className="border-b border-surface-container-low animate-pulse">
                     {Array.from({ length: 10 }).map((__, j) => (
-                      <td key={j} className="px-4 py-3"><div className="h-3 bg-[#e1e3e4] rounded" /></td>
+                      <td key={j} className="px-4 py-3"><div className="h-3 bg-surface-variant rounded" /></td>
                     ))}
                   </tr>
                 ))
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-16 text-center text-sm text-[#74777d]">Không có dữ liệu</td>
+                  <td colSpan={10} className="py-16 text-center text-sm text-outline">Không có dữ liệu</td>
                 </tr>
               ) : users.map((user, i) => {
                 const badge = ROLE_BADGE[user.role] ?? { label: user.roleRaw, color: '#44474c', bg: '#f3f4f5' };
                 const toggling = togglingId === user.id;
 
                 return (
-                  <tr key={user.id} className="border-b border-[#f3f4f5] hover:bg-[#fafafa] transition-colors">
+                  <tr key={user.id} className="border-b border-surface-container-low hover:bg-[#fafafa] transition-colors">
                     {/* STT */}
-                    <td className="px-4 py-3 text-center text-xs text-[#74777d]">
+                    <td className="px-4 py-3 text-center text-xs text-outline">
                       {(page - 1) * limit + i + 1}
                     </td>
 
@@ -374,7 +374,7 @@ const UserManagementPage: React.FC = () => {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         <div
-                          className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                           style={{ backgroundColor: badge.bg, color: badge.color }}
                         >
                           {user.fullName.charAt(0).toUpperCase()}
@@ -384,7 +384,7 @@ const UserManagementPage: React.FC = () => {
                     </td>
 
                     {/* Username */}
-                    <td className="px-4 py-3 font-mono text-xs text-[#44474c]">{user.username}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-on-surface-variant">{user.username}</td>
 
                     {/* Vai trò */}
                     <td className="px-4 py-3 text-center">
@@ -397,18 +397,18 @@ const UserManagementPage: React.FC = () => {
                     </td>
 
                     {/* Khoa */}
-                    <td className="px-4 py-3 text-sm text-[#44474c] whitespace-nowrap">
-                      {user.departmentName ?? <span className="text-[#c4c6cd]">—</span>}
+                    <td className="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap">
+                      {user.departmentName ?? <span className="text-outline-variant">—</span>}
                     </td>
 
                     {/* Email */}
-                    <td className="px-4 py-3 text-sm text-[#44474c] max-w-[180px] truncate">
-                      {user.email ?? <span className="text-[#c4c6cd]">—</span>}
+                    <td className="px-4 py-3 text-sm text-on-surface-variant max-w-45 truncate">
+                      {user.email ?? <span className="text-outline-variant">—</span>}
                     </td>
 
                     {/* SĐT */}
-                    <td className="px-4 py-3 text-sm text-[#44474c] whitespace-nowrap">
-                      {user.phone ?? <span className="text-[#c4c6cd]">—</span>}
+                    <td className="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap">
+                      {user.phone ?? <span className="text-outline-variant">—</span>}
                     </td>
 
                     {/* Trạng thái */}
@@ -427,7 +427,7 @@ const UserManagementPage: React.FC = () => {
                     </td>
 
                     {/* Đăng nhập cuối */}
-                    <td className="px-4 py-3 text-xs text-[#74777d] whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs text-outline whitespace-nowrap">
                       {timeAgo(user.lastLogin)}
                     </td>
 
@@ -456,8 +456,8 @@ const UserManagementPage: React.FC = () => {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between px-5 py-3 border-t border-[#f3f4f5] bg-[#f8f9fa]">
-          <span className="text-xs text-[#74777d]">
+        <div className="flex items-center justify-between px-5 py-3 border-t border-surface-container-low bg-[#f8f9fa]">
+          <span className="text-xs text-outline">
             {total === 0
               ? 'Không có dữ liệu'
               : `Hiển thị ${Math.min((page - 1) * limit + 1, total)}–${Math.min(page * limit, total)} / ${total}`}
@@ -466,19 +466,19 @@ const UserManagementPage: React.FC = () => {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="w-7 h-7 rounded flex items-center justify-center text-[#44474c] hover:bg-[#e1e3e4] disabled:opacity-40 transition-colors"
+              className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 transition-colors"
             >
               <ChevronLeft size={14} />
             </button>
 
             {pageButtons.map((p, i) =>
               p === '…' ? (
-                <span key={`e-${i}`} className="w-7 h-7 flex items-center justify-center text-xs text-[#74777d]">…</span>
+                <span key={`e-${i}`} className="w-7 h-7 flex items-center justify-center text-xs text-outline">…</span>
               ) : (
                 <button
                   key={p}
                   onClick={() => setPage(p as number)}
-                  className={`w-7 h-7 rounded text-xs flex items-center justify-center transition-colors ${p === page ? 'text-white font-semibold' : 'text-[#44474c] hover:bg-[#e1e3e4]'}`}
+                  className={`w-7 h-7 rounded text-xs flex items-center justify-center transition-colors ${p === page ? 'text-white font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'}`}
                   style={p === page ? { backgroundColor: '#26a69a' } : {}}
                 >
                   {p}
@@ -489,7 +489,7 @@ const UserManagementPage: React.FC = () => {
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="w-7 h-7 rounded flex items-center justify-center text-[#44474c] hover:bg-[#e1e3e4] disabled:opacity-40 transition-colors"
+              className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 transition-colors"
             >
               <ChevronRight size={14} />
             </button>

@@ -49,8 +49,8 @@ function LoaiBadge({ type }: { type: string }) {
   );
 }
 
-const inputCls = 'w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none transition-colors';
-const labelCls = 'block text-xs font-semibold text-[#44474c] mb-1.5 tracking-wide';
+const inputCls = 'w-full px-3 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none transition-colors';
+const labelCls = 'block text-xs font-semibold text-on-surface-variant mb-1.5 tracking-wide';
 
 /* ═══════════════════════════════════════════════════════════════
    RoomModal — Add / Edit
@@ -118,19 +118,19 @@ function RoomModal({ room, depts, onClose, onSaved }: RoomModalProps) {
         style={{ maxHeight: '90vh', boxShadow: '0 12px 40px rgba(0,0,0,0.22)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e1e3e4] flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-variant shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}>
-              <Building2 size={18} className="text-[#26a69a]" />
+              <Building2 size={18} className="text-status-active" />
             </div>
             <div>
               <h2 className="font-manrope font-bold text-base text-[#191c1d]">
                 {isEdit ? 'Sửa thông tin phòng' : 'Thêm phòng mới'}
               </h2>
-              <p className="text-xs text-[#74777d]">{isEdit ? room?.name : 'Điền đầy đủ thông tin bên dưới'}</p>
+              <p className="text-xs text-outline">{isEdit ? room?.name : 'Điền đầy đủ thông tin bên dưới'}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors">
+          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -141,7 +141,7 @@ function RoomModal({ room, depts, onClose, onSaved }: RoomModalProps) {
 
           {/* Tên phòng */}
           <div>
-            <label className={labelCls}>Tên phòng <span className="text-[#ba1a1a]">*</span></label>
+            <label className={labelCls}>Tên phòng <span className="text-error">*</span></label>
             <input
               type="text"
               value={form.TenPhong}
@@ -164,7 +164,7 @@ function RoomModal({ room, depts, onClose, onSaved }: RoomModalProps) {
           {/* Tòa nhà + Tầng */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Tòa nhà <span className="text-[#ba1a1a]">*</span></label>
+              <label className={labelCls}>Tòa nhà <span className="text-error">*</span></label>
               <input
                 type="text"
                 value={form.TenToaNha}
@@ -188,7 +188,7 @@ function RoomModal({ room, depts, onClose, onSaved }: RoomModalProps) {
 
           {/* Loại phòng */}
           <div>
-            <label className={labelCls}>Loại phòng <span className="text-[#ba1a1a]">*</span></label>
+            <label className={labelCls}>Loại phòng <span className="text-error">*</span></label>
             <select value={form.LoaiPhong} onChange={e => handle('LoaiPhong', e.target.value)} required className={inputCls}>
               {LOAI_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
@@ -220,8 +220,8 @@ function RoomModal({ room, depts, onClose, onSaved }: RoomModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl flex-shrink-0">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-[#44474c] border border-[#c4c6cd] rounded-lg hover:bg-[#f3f4f5] transition-colors">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl shrink-0">
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-on-surface-variant border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors">
             Hủy
           </button>
           <button
@@ -262,7 +262,7 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
   if (loading) {
     return (
       <div className="flex-1 p-8 flex items-center justify-center">
-        <div className="text-sm text-[#74777d]">Đang tải...</div>
+        <div className="text-sm text-outline">Đang tải...</div>
       </div>
     );
   }
@@ -270,8 +270,8 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
   if (!room) {
     return (
       <div className="flex-1 p-8 flex flex-col items-center justify-center gap-3">
-        <p className="text-[#74777d]">Không tìm thấy phòng.</p>
-        <button onClick={onBack} className="text-sm text-[#26a69a] underline">Quay lại</button>
+        <p className="text-outline">Không tìm thấy phòng.</p>
+        <button onClick={onBack} className="text-sm text-status-active underline">Quay lại</button>
       </div>
     );
   }
@@ -296,7 +296,7 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
-          className="flex items-center gap-1.5 text-sm text-[#44474c] hover:text-[#26a69a] transition-colors"
+          className="flex items-center gap-1.5 text-sm text-on-surface-variant hover:text-status-active transition-colors"
         >
           <ArrowLeft size={16} />
           Quay lại danh sách
@@ -316,16 +316,16 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}>
-              <Building2 size={22} className="text-[#26a69a]" />
+              <Building2 size={22} className="text-status-active" />
             </div>
             <div>
               <h1 className="font-manrope font-bold text-xl text-[#191c1d]">
                 {room.name} — {room.building}
               </h1>
-              <div className="flex items-center flex-wrap gap-3 mt-1.5 text-sm text-[#44474c]">
+              <div className="flex items-center flex-wrap gap-3 mt-1.5 text-sm text-on-surface-variant">
                 {room.departmentName && (
                   <span className="flex items-center gap-1">
-                    <MapPin size={13} className="text-[#26a69a]" />
+                    <MapPin size={13} className="text-status-active" />
                     {room.departmentName}
                   </span>
                 )}
@@ -336,13 +336,13 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
                 >
                   {loaiBadge.label}
                 </span>
-                <span className="font-semibold text-[#26a69a]">{totalQty} thiết bị</span>
+                <span className="font-semibold text-status-active">{totalQty} thiết bị</span>
               </div>
               {room.address && (
-                <p className="mt-1 text-xs text-[#74777d]">{room.address}</p>
+                <p className="mt-1 text-xs text-outline">{room.address}</p>
               )}
               {room.note && (
-                <p className="mt-1 text-xs text-[#74777d] italic">{room.note}</p>
+                <p className="mt-1 text-xs text-outline italic">{room.note}</p>
               )}
             </div>
           </div>
@@ -350,7 +350,7 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
 
         {/* Quick stats */}
         {assets.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-[#f3f4f5] flex flex-wrap gap-4">
+          <div className="mt-5 pt-4 border-t border-surface-container-low flex flex-wrap gap-4">
             <StatChip color="#15803d" bg="rgba(34,197,94,0.1)"   label="Đang dùng"    count={stats.active} />
             <StatChip color="#b91c1c" bg="rgba(239,68,68,0.12)"  label="Hỏng"         count={stats.broken} />
             <StatChip color="#c2410c" bg="rgba(249,115,22,0.12)" label="Đang sửa"     count={stats.underRepair} />
@@ -361,13 +361,13 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
 
       {/* Asset table */}
       <div className="bg-white rounded-xl overflow-hidden" style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-        <div className="px-5 py-4 border-b border-[#f3f4f5] flex items-center gap-2">
-          <Package size={15} className="text-[#26a69a]" />
+        <div className="px-5 py-4 border-b border-surface-container-low flex items-center gap-2">
+          <Package size={15} className="text-status-active" />
           <span className="font-semibold text-sm text-[#191c1d]">Danh sách thiết bị trong phòng</span>
-          <span className="ml-auto text-xs text-[#74777d]">{totalQty} thiết bị</span>
+          <span className="ml-auto text-xs text-outline">{totalQty} thiết bị</span>
         </div>
         {assets.length === 0 ? (
-          <div className="py-12 text-center text-sm text-[#74777d]">Phòng chưa có thiết bị nào</div>
+          <div className="py-12 text-center text-sm text-outline">Phòng chưa có thiết bị nào</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -386,12 +386,12 @@ function RoomDetailView({ roomId, onBack, onEdit }: RoomDetailProps) {
                   return (
                     <tr key={a.id} className={i % 2 === 0 ? 'bg-white' : 'bg-[#fafafa]'}>
                       <td className="px-4 py-2.5">
-                        <span className="font-mono text-xs font-semibold text-[#26a69a] bg-[rgba(38,166,154,0.08)] px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs font-semibold text-status-active bg-[rgba(38,166,154,0.08)] px-2 py-0.5 rounded">
                           {a.code}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 font-medium text-[#191c1d]">{a.name}</td>
-                      <td className="px-4 py-2.5 text-[#44474c]">{a.categoryName ?? '—'}</td>
+                      <td className="px-4 py-2.5 text-on-surface-variant">{a.categoryName ?? '—'}</td>
                       <td className="px-4 py-2.5 text-center">
                         <span
                           className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold"
@@ -417,7 +417,7 @@ function StatChip({ color, bg, label, count }: { color: string; bg: string; labe
   return (
     <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm" style={{ backgroundColor: bg }}>
       <span className="font-bold" style={{ color }}>{count}</span>
-      <span className="text-[#44474c]">{label}</span>
+      <span className="text-on-surface-variant">{label}</span>
     </div>
   );
 }
@@ -503,11 +503,11 @@ const RoomManagementPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}>
-            <Building2 size={20} className="text-[#26a69a]" />
+            <Building2 size={20} className="text-status-active" />
           </div>
           <div>
             <h1 className="font-manrope font-bold text-xl text-[#191c1d]">Quản lý Phòng</h1>
-            <p className="text-xs text-[#74777d]">Danh sách phòng học và phòng máy toàn trường</p>
+            <p className="text-xs text-outline">Danh sách phòng học và phòng máy toàn trường</p>
           </div>
         </div>
         <button
@@ -524,13 +524,13 @@ const RoomManagementPage: React.FC = () => {
       <div className="bg-white rounded-xl px-5 py-3.5 flex items-center gap-3" style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
         {/* Search */}
         <div className="relative flex-1 max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
           <input
             type="text"
             placeholder="Tìm tên phòng, tòa nhà..."
             value={keyword}
             onChange={e => setKeyword(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+            className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
           />
         </div>
 
@@ -538,13 +538,13 @@ const RoomManagementPage: React.FC = () => {
         <select
           value={filterKhoa}
           onChange={e => setFilterKhoa(e.target.value)}
-          className="px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] outline-none"
+          className="px-3 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active outline-none"
         >
           <option value="">Tất cả Khoa</option>
           {depts.map(d => <option key={d.id} value={String(d.id)}>{d.name}</option>)}
         </select>
 
-        <span className="ml-auto text-xs text-[#74777d]">
+        <span className="ml-auto text-xs text-outline">
           {isLoading ? 'Đang tải...' : `${total} phòng`}
         </span>
       </div>
@@ -568,36 +568,36 @@ const RoomManagementPage: React.FC = () => {
             <tbody>
               {isLoading ? (
                 [...Array(5)].map((_, i) => (
-                  <tr key={i} className="border-b border-[#f3f4f5]">
+                  <tr key={i} className="border-b border-surface-container-low">
                     {[...Array(8)].map((__, j) => (
                       <td key={j} className="px-4 py-3">
-                        <div className="h-4 bg-[#f3f4f5] rounded animate-pulse" />
+                        <div className="h-4 bg-surface-container-low rounded animate-pulse" />
                       </td>
                     ))}
                   </tr>
                 ))
               ) : rooms.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-sm text-[#74777d]">
+                  <td colSpan={8} className="py-16 text-center text-sm text-outline">
                     Không có phòng nào
                   </td>
                 </tr>
               ) : rooms.map((room, i) => (
                 <tr
                   key={room.id}
-                  className="border-b border-[#f3f4f5] hover:bg-[#fafafa] transition-colors"
+                  className="border-b border-surface-container-low hover:bg-[#fafafa] transition-colors"
                 >
-                  <td className="px-4 py-3 text-center text-[#74777d]">
+                  <td className="px-4 py-3 text-center text-outline">
                     {(page - 1) * limit + i + 1}
                   </td>
                   <td className="px-4 py-3">
                     <span className="font-semibold text-[#191c1d]">{room.name}</span>
                   </td>
-                  <td className="px-4 py-3 text-[#44474c]">{room.building}</td>
-                  <td className="px-4 py-3 text-[#44474c]">
+                  <td className="px-4 py-3 text-on-surface-variant">{room.building}</td>
+                  <td className="px-4 py-3 text-on-surface-variant">
                     {room.departmentName ?? <span className="text-[#9aa0a6]">—</span>}
                   </td>
-                  <td className="px-4 py-3 text-center text-[#44474c]">{room.floor}</td>
+                  <td className="px-4 py-3 text-center text-on-surface-variant">{room.floor}</td>
                   <td className="px-4 py-3">
                     <LoaiBadge type={room.type} />
                   </td>
@@ -613,21 +613,21 @@ const RoomManagementPage: React.FC = () => {
                       <button
                         onClick={() => setViewingId(room.id)}
                         title="Xem chi tiết"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-[rgba(38,166,154,0.1)] text-[#26a69a]"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-[rgba(38,166,154,0.1)] text-status-active"
                       >
                         <Eye size={14} />
                       </button>
                       <button
                         onClick={() => openEdit(room)}
                         title="Sửa"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-[#f3f4f5] text-[#44474c]"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-surface-container-low text-on-surface-variant"
                       >
                         <Pencil size={14} />
                       </button>
                       <button
                         onClick={() => setDeletingRoom(room)}
                         title="Xóa"
-                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-red-50 text-[#ba1a1a]"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-red-50 text-error"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -641,15 +641,15 @@ const RoomManagementPage: React.FC = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-[#f3f4f5]">
-            <span className="text-xs text-[#74777d]">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-surface-container-low">
+            <span className="text-xs text-outline">
               {(page - 1) * limit + 1}–{Math.min(page * limit, total)} / {total} phòng
             </span>
             <div className="flex items-center gap-2">
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(p => p - 1)}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c4c6cd] bg-white disabled:opacity-40 hover:bg-[#f3f4f5] transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant bg-white disabled:opacity-40 hover:bg-surface-container-low transition-colors"
               >
                 <ChevronLeft size={13} /> Trước
               </button>
@@ -657,7 +657,7 @@ const RoomManagementPage: React.FC = () => {
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c4c6cd] bg-white disabled:opacity-40 hover:bg-[#f3f4f5] transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant bg-white disabled:opacity-40 hover:bg-surface-container-low transition-colors"
               >
                 Tiếp <ChevronLeft size={13} className="rotate-180" />
               </button>

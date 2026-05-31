@@ -49,10 +49,10 @@ const GVDashboard: React.FC = () => {
       <div className="mb-6 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-[#191c1d]">Tài sản thuộc khoa</h1>
-          <p className="text-sm text-[#74777d] mt-1">Danh sách thiết bị được giao cho khoa quản lý</p>
+          <p className="text-sm text-outline mt-1">Danh sách thiết bị được giao cho khoa quản lý</p>
         </div>
       </div>
-      <div className="bg-white rounded-xl shadow-sm border border-[#e1e3e4] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-surface-variant overflow-hidden">
         <SimpleTable
           columns={columns}
           data={assets}

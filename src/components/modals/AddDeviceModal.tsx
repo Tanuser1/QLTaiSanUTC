@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, Package, MapPin, ShoppingCart, Cpu } from 'lucide-react';
 import apiClient from '../../services/apiClient';
 import { taiSanService } from '../../services/taiSanService';
@@ -88,7 +88,7 @@ export interface AddDeviceModalProps {
 
 const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onClose, onSaved }) => {
   const { categories } = useDeviceCategoryContext();
-  const flatCats = flattenCats(categories);
+  const flatCats = useMemo(() => flattenCats(categories), [categories]);
 
   const [form, setForm]       = useState<AddForm>({ ...EMPTY, MaLoai: defaultCategoryId ? String(defaultCategoryId) : '' });
   const [specs, setSpecs]     = useState<Record<string, string>>({});
@@ -123,8 +123,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
     const fields = cat ? (SPEC_TEMPLATES[cat.group] ?? []) : [];
     setSpecs(Object.fromEntries(fields.map(f => [f.key, ''])));
     if (cat?.group !== 'NoiThat') setSoLuong(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.MaLoai]);
+  }, [flatCats, form.MaLoai]);
 
   const handleChange = (field: keyof AddForm, value: string) => {
     setForm(prev => {
@@ -171,8 +170,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
     }
   };
 
-  const inputCls = 'w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none transition-colors';
-  const labelCls = 'block text-xs font-semibold text-[#44474c] mb-1.5 tracking-wide';
+  const inputCls = 'w-full px-3 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none transition-colors';
+  const labelCls = 'block text-xs font-semibold text-on-surface-variant mb-1.5 tracking-wide';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -183,23 +182,23 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
         style={{ maxHeight: '90vh', boxShadow: '0px 12px 40px rgba(0,0,0,0.22)' }}
       >
         {/* ── Fixed header ── */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e1e3e4] flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-variant shrink-0">
           <div className="flex items-center gap-3">
             <div
               className="w-9 h-9 rounded-lg flex items-center justify-center"
               style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}
             >
-              <Package size={18} className="text-[#26a69a]" />
+              <Package size={18} className="text-status-active" />
             </div>
             <div>
               <h2 className="font-manrope font-bold text-base text-[#191c1d] leading-tight">Thêm thiết bị mới</h2>
-              <p className="text-xs text-[#74777d]">Điền đầy đủ thông tin bên dưới</p>
+              <p className="text-xs text-outline">Điền đầy đủ thông tin bên dưới</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors"
           >
             <X size={16} />
           </button>
@@ -213,13 +212,13 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
 
           {/* Section 1 — Thông tin cơ bản */}
           <section>
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-[#f3f4f5]">
-              <Package size={14} className="text-[#26a69a]" />
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-surface-container-low">
+              <Package size={14} className="text-status-active" />
               <span className="text-sm font-bold text-[#191c1d]">Thông tin cơ bản</span>
             </div>
 
             <div className="mb-3">
-              <label className={labelCls}>Tên thiết bị <span className="text-[#ba1a1a]">*</span></label>
+              <label className={labelCls}>Tên thiết bị <span className="text-error">*</span></label>
               <input
                 type="text"
                 value={form.TenTaiSan}
@@ -232,7 +231,7 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
 
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
-                <label className={labelCls}>Danh mục <span className="text-[#ba1a1a]">*</span></label>
+                <label className={labelCls}>Danh mục <span className="text-error">*</span></label>
                 <select
                   value={form.MaLoai}
                   onChange={e => handleChange('MaLoai', e.target.value)}
@@ -265,8 +264,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
             {isNoiThat && (
               <div className="mb-3">
                 <label className={labelCls}>
-                  Số lượng <span className="text-[#ba1a1a]">*</span>
-                  <span className="font-normal text-[#74777d] ml-1">(bộ / cái)</span>
+                  Số lượng <span className="text-error">*</span>
+                  <span className="font-normal text-outline ml-1">(bộ / cái)</span>
                 </label>
                 <input
                   type="number"
@@ -283,8 +282,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
 
           {/* Section 2 — Vị trí */}
           <section>
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-[#f3f4f5]">
-              <MapPin size={14} className="text-[#26a69a]" />
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-surface-container-low">
+              <MapPin size={14} className="text-status-active" />
               <span className="text-sm font-bold text-[#191c1d]">Vị trí</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -326,8 +325,8 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
 
           {/* Section 3 — Mua sắm */}
           <section>
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-[#f3f4f5]">
-              <ShoppingCart size={14} className="text-[#26a69a]" />
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-surface-container-low">
+              <ShoppingCart size={14} className="text-status-active" />
               <span className="text-sm font-bold text-[#191c1d]">Thông tin mua sắm</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -393,11 +392,11 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
           {/* Section 4 — Thông số kỹ thuật (only if template exists) */}
           {specFields.length > 0 && (
             <section>
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-[#f3f4f5]">
-                <Cpu size={14} className="text-[#26a69a]" />
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-surface-container-low">
+                <Cpu size={14} className="text-status-active" />
                 <span className="text-sm font-bold text-[#191c1d]">Thông số kỹ thuật</span>
                 {selectedCat && (
-                  <span className="text-xs text-[#74777d] font-normal">— {selectedCat.name}</span>
+                  <span className="text-xs text-outline font-normal">— {selectedCat.name}</span>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -419,11 +418,11 @@ const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ defaultCategoryId, onCl
         </div>
 
         {/* ── Fixed footer ── */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl flex-shrink-0">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-[#44474c] border border-[#c4c6cd] rounded-lg hover:bg-[#f3f4f5] transition-colors"
+            className="px-4 py-2 text-sm font-medium text-on-surface-variant border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors"
           >
             Huỷ
           </button>

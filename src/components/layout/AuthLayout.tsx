@@ -35,7 +35,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
 
       {/* Cột phải: Form Đăng nhập */}
       <div className="flex flex-col justify-between w-full lg:w-1/2 p-8 md:p-16 relative bg-white overflow-y-auto">
-        <div className="flex-grow flex flex-col justify-center max-w-md mx-auto w-full">
+        <div className="grow flex flex-col justify-center max-w-md mx-auto w-full">
           {children}
         </div>
 

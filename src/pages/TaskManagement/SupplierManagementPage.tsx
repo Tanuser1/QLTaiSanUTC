@@ -49,8 +49,8 @@ const SupplierModal: React.FC<{
     } finally { setSaving(false); }
   };
 
-  const inputCls = 'w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none transition-all';
-  const labelCls = 'text-xs font-semibold text-[#44474c]';
+  const inputCls = 'w-full px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none transition-all';
+  const labelCls = 'text-xs font-semibold text-on-surface-variant';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -60,7 +60,7 @@ const SupplierModal: React.FC<{
         style={{ boxShadow: '0px 16px 40px rgba(0,0,0,0.22)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e1e3e4] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-variant shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#e8eaf6,#c5cae9)' }}>
               <Building2 size={17} style={{ color: '#1a237e' }} />
@@ -69,10 +69,10 @@ const SupplierModal: React.FC<{
               <h2 className="font-bold text-[15px] text-[#191c1d]" style={{ fontFamily: 'Manrope, sans-serif' }}>
                 {mode === 'add' ? 'Thêm nhà cung cấp' : 'Chỉnh sửa nhà cung cấp'}
               </h2>
-              {initial && <p className="text-[11px] text-[#74777d]">{initial.name}</p>}
+              {initial && <p className="text-[11px] text-outline">{initial.name}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors">
+          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -82,7 +82,7 @@ const SupplierModal: React.FC<{
 
           {/* Tên NCC */}
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Tên nhà cung cấp <span className="text-[#ba1a1a]">*</span></label>
+            <label className={labelCls}>Tên nhà cung cấp <span className="text-error">*</span></label>
             <input
               type="text" required value={form.TenNCC} placeholder="VD: Dell Technologies Việt Nam"
               onChange={e => set('TenNCC', e.target.value)}
@@ -154,17 +154,17 @@ const SupplierModal: React.FC<{
           </div>
 
           {err && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-[#ffebee] text-[#ba1a1a] text-sm">
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-[#ffebee] text-error text-sm">
               <AlertCircle size={15} /> {err}
             </div>
           )}
         </form>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl shrink-0">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl shrink-0">
           <button
             type="button" onClick={onClose}
-            className="px-4 py-2 text-sm font-semibold rounded-lg border border-[#c4c6cd] text-[#44474c] bg-white hover:bg-[#f3f4f5] transition-colors"
+            className="px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-white hover:bg-surface-container-low transition-colors"
           >
             Huỷ
           </button>
@@ -229,7 +229,7 @@ const SupplierManagementPage: React.FC = () => {
 
   /* ── Table column widths ── */
   const th = 'px-4 py-3 text-left text-[11px] font-semibold text-white uppercase tracking-wider whitespace-nowrap';
-  const td = 'px-4 py-3 text-sm text-[#44474c] align-top';
+  const td = 'px-4 py-3 text-sm text-on-surface-variant align-top';
 
   return (
     <div className="flex-1 p-8 flex flex-col gap-5 min-h-0">
@@ -246,27 +246,27 @@ const SupplierManagementPage: React.FC = () => {
           <h1 className="text-[20px] font-bold text-[#191c1d]" style={{ fontFamily: 'Manrope, sans-serif' }}>
             Nhà cung cấp
           </h1>
-          <p className="text-sm text-[#74777d] mt-0.5">Quản lý danh sách nhà cung cấp thiết bị</p>
+          <p className="text-sm text-outline mt-0.5">Quản lý danh sách nhà cung cấp thiết bị</p>
         </div>
       </div>
 
       {/* ── Table card ── */}
       <div
-        className="bg-white rounded-xl border border-[#e1e3e4] flex flex-col flex-1 min-h-0"
+        className="bg-white rounded-xl border border-surface-variant flex flex-col flex-1 min-h-0"
         style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.05)' }}
       >
         {/* Toolbar */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#e1e3e4]">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-surface-variant">
           <div className="relative flex-1 max-w-xs">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
             <input
               type="text" value={search} placeholder="Tìm kiếm tên, email, SĐT..."
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-[#f3f4f5] focus:bg-white focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none transition-all"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-outline-variant rounded-lg bg-surface-container-low focus:bg-white focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none transition-all"
             />
           </div>
 
-          <div className="text-sm text-[#74777d]">
+          <div className="text-sm text-outline">
             {isLoading ? 'Đang tải...' : `${suppliers.length} nhà cung cấp`}
           </div>
 
@@ -300,7 +300,7 @@ const SupplierManagementPage: React.FC = () => {
             <tbody>
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b border-[#e1e3e4] animate-pulse">
+                  <tr key={i} className="border-b border-surface-variant animate-pulse">
                     {Array.from({ length: 9 }).map((__, j) => (
                       <td key={j} className="px-4 py-3">
                         <div className="h-3 bg-[#e8eaed] rounded" />
@@ -311,8 +311,8 @@ const SupplierManagementPage: React.FC = () => {
               ) : suppliers.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-16 text-center">
-                    <Package size={36} className="mx-auto mb-3 text-[#c4c6cd]" />
-                    <p className="text-sm text-[#74777d]">
+                    <Package size={36} className="mx-auto mb-3 text-outline-variant" />
+                    <p className="text-sm text-outline">
                       {search ? 'Không tìm thấy nhà cung cấp phù hợp' : 'Chưa có nhà cung cấp nào'}
                     </p>
                   </td>
@@ -321,10 +321,10 @@ const SupplierManagementPage: React.FC = () => {
                 suppliers.map((s, idx) => (
                   <tr
                     key={s.id}
-                    className="border-b border-[#e1e3e4] last:border-0 hover:bg-[#fafbff] transition-colors"
+                    className="border-b border-surface-variant last:border-0 hover:bg-[#fafbff] transition-colors"
                   >
                     {/* STT */}
-                    <td className="px-4 py-3 text-center text-sm text-[#74777d] tabular-nums">{idx + 1}</td>
+                    <td className="px-4 py-3 text-center text-sm text-outline tabular-nums">{idx + 1}</td>
 
                     {/* Tên NCC */}
                     <td className={td}>
@@ -349,8 +349,8 @@ const SupplierManagementPage: React.FC = () => {
                     {/* Email */}
                     <td className={td}>
                       {s.email
-                        ? <a href={`mailto:${s.email}`} className="text-[#1a237e] hover:underline truncate block max-w-[180px]">{s.email}</a>
-                        : <span className="text-[#c4c6cd]">—</span>
+                        ? <a href={`mailto:${s.email}`} className="text-[#1a237e] hover:underline truncate block max-w-45">{s.email}</a>
+                        : <span className="text-outline-variant">—</span>
                       }
                     </td>
 
@@ -358,21 +358,21 @@ const SupplierManagementPage: React.FC = () => {
                     <td className={td}>
                       {s.phone
                         ? <span className="font-mono text-[#191c1d]">{s.phone}</span>
-                        : <span className="text-[#c4c6cd]">—</span>
+                        : <span className="text-outline-variant">—</span>
                       }
                     </td>
 
                     {/* Địa chỉ */}
                     <td className={td}>
-                      <span className="line-clamp-2 max-w-[180px]" title={s.address ?? ''}>
-                        {s.address ?? <span className="text-[#c4c6cd]">—</span>}
+                      <span className="line-clamp-2 max-w-45" title={s.address ?? ''}>
+                        {s.address ?? <span className="text-outline-variant">—</span>}
                       </span>
                     </td>
 
                     {/* Hỗ trợ / BH */}
                     <td className={td}>
-                      <span className="line-clamp-2 max-w-[160px] text-xs" title={s.supportInfo ?? ''}>
-                        {s.supportInfo ?? <span className="text-[#c4c6cd]">—</span>}
+                      <span className="line-clamp-2 max-w-40 text-xs" title={s.supportInfo ?? ''}>
+                        {s.supportInfo ?? <span className="text-outline-variant">—</span>}
                       </span>
                     </td>
 
@@ -436,8 +436,8 @@ const SupplierManagementPage: React.FC = () => {
 
         {/* Footer count */}
         {!isLoading && suppliers.length > 0 && (
-          <div className="px-5 py-3 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl">
-            <p className="text-xs text-[#74777d]">
+          <div className="px-5 py-3 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl">
+            <p className="text-xs text-outline">
               Hiển thị {suppliers.length} / {all.length} nhà cung cấp
               {search && ` (đang lọc theo "${search}")`}
             </p>

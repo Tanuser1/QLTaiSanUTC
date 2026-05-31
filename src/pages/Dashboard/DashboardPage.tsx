@@ -94,7 +94,7 @@ interface StatCardProps {
 const StatCard: React.FC<StatCardProps> = ({ value, label, sub, icon: Icon, color, loading }) => (
   <div className="bg-white rounded-2xl p-5 flex items-center gap-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
     <div
-      className="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center"
+      className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center"
       style={{ backgroundColor: `${color}18` }}
     >
       <Icon size={22} style={{ color }} strokeWidth={2} />
@@ -106,7 +106,7 @@ const StatCard: React.FC<StatCardProps> = ({ value, label, sub, icon: Icon, colo
       <p className="text-xs font-bold text-[#1C1C1E] uppercase tracking-widest truncate">{label}</p>
       <p className="text-xs text-[#8E8E93] mt-0.5 truncate">{sub}</p>
     </div>
-    <div className="w-1 self-stretch rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+    <div className="w-1 self-stretch rounded-full shrink-0" style={{ backgroundColor: color }} />
   </div>
 );
 
@@ -134,7 +134,7 @@ const PipelineCard: React.FC<PipelineCardProps> = ({ value, label, sub, icon: Ic
       <p className="text-xs font-bold text-white uppercase tracking-wider">{label}</p>
       <p className="text-xs text-white/70">{sub}</p>
     </div>
-    <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-white/20 flex-shrink-0">
+    <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-white/20 shrink-0">
       <Icon size={22} color="white" strokeWidth={2} />
     </div>
   </div>
@@ -150,7 +150,7 @@ const BarChart: React.FC<{ data: Array<{ code: string; name: string; count: numb
     <div className="flex flex-col gap-3">
       {data.map((d, i) => (
         <div key={d.code + i} className="flex items-center gap-3">
-          <span className="text-xs text-[#8E8E93] w-14 text-right flex-shrink-0 truncate" title={d.name}>
+          <span className="text-xs text-[#8E8E93] w-14 text-right shrink-0 truncate" title={d.name}>
             {d.code || 'Khác'}
           </span>
           <div className="flex-1 h-5 bg-gray-100 rounded-full overflow-hidden">
@@ -159,7 +159,7 @@ const BarChart: React.FC<{ data: Array<{ code: string; name: string; count: numb
               style={{ width: `${(d.count / max) * 100}%`, backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }}
             />
           </div>
-          <span className="text-xs font-semibold text-[#1C1C1E] w-6 text-right flex-shrink-0">{d.count}</span>
+          <span className="text-xs font-semibold text-[#1C1C1E] w-6 text-right shrink-0">{d.count}</span>
         </div>
       ))}
     </div>
@@ -187,7 +187,7 @@ const DonutChart: React.FC<{ data: Array<{ group: string; count: number }> }> = 
 
   return (
     <div className="flex items-center gap-6">
-      <div className="relative flex-shrink-0 w-28 h-28">
+      <div className="relative shrink-0 w-28 h-28">
         <div
           className="w-28 h-28 rounded-full"
           style={{ background: `conic-gradient(${gradient})` }}
@@ -202,9 +202,9 @@ const DonutChart: React.FC<{ data: Array<{ group: string; count: number }> }> = 
       <div className="flex flex-col gap-2 flex-1 min-w-0">
         {segments.map(s => (
           <div key={s.group} className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: s.color }} />
+            <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
             <span className="text-xs text-[#3C3C43] flex-1 truncate">{GROUP_LABELS[s.group] || s.group}</span>
-            <span className="text-xs font-semibold text-[#1C1C1E] flex-shrink-0">{s.pct.toFixed(0)}%</span>
+            <span className="text-xs font-semibold text-[#1C1C1E] shrink-0">{s.pct.toFixed(0)}%</span>
           </div>
         ))}
       </div>
@@ -326,7 +326,7 @@ const DashboardPage: React.FC = () => {
                       </p>
                       <p className="text-xs text-[#3C3C43] line-clamp-1 mt-1">{r.description}</p>
                     </div>
-                    <div className="flex-shrink-0 flex flex-col items-end gap-1.5">
+                    <div className="shrink-0 flex flex-col items-end gap-1.5">
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${PRIORITY_STYLE[r.priority] ?? 'bg-gray-100 text-gray-500'}`}>
                         {r.priority}
                       </span>
@@ -369,7 +369,7 @@ const DashboardPage: React.FC = () => {
                       </p>
                       <p className="text-xs text-[#3C3C43] truncate mt-1">KTV: {r.technicianName}</p>
                     </div>
-                    <div className="flex-shrink-0 flex flex-col items-end gap-1.5">
+                    <div className="shrink-0 flex flex-col items-end gap-1.5">
                       <span className="text-sm font-bold" style={{ color: '#FF9500' }}>
                         {fmt(r.estimatedCost)}
                       </span>
@@ -410,7 +410,7 @@ const DashboardPage: React.FC = () => {
               <h3 className="text-sm font-bold text-[#1C1C1E]">Thiết bị theo nhóm loại</h3>
             </div>
             {loading
-              ? <div className="flex items-center gap-6 animate-pulse"><div className="w-28 h-28 rounded-full bg-gray-100 flex-shrink-0" /><div className="flex flex-col gap-2 flex-1">{[1,2,3].map(i => <div key={i} className="h-3 bg-gray-100 rounded" />)}</div></div>
+              ? <div className="flex items-center gap-6 animate-pulse"><div className="w-28 h-28 rounded-full bg-gray-100 shrink-0" /><div className="flex flex-col gap-2 flex-1">{[1,2,3].map(i => <div key={i} className="h-3 bg-gray-100 rounded" />)}</div></div>
               : <DonutChart data={stats?.assetsByCategory ?? []} />
             }
           </div>

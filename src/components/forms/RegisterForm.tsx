@@ -99,21 +99,21 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
 
   // Class input tái sử dụng (giống LoginForm)
   const inputClass = (hasError?: string) =>
-    `w-full py-2.5 text-sm rounded border bg-white text-[#191c1d] placeholder:text-[#74777d] outline-none transition-all
+    `w-full py-2.5 text-sm rounded border bg-white text-[#191c1d] placeholder:text-outline outline-none transition-all
      ${hasError
-       ? 'border-[#ba1a1a] focus:ring-1 focus:ring-[#ba1a1a]'
-       : 'border-[#c4c6cd] focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a]'}`;
+       ? 'border-error focus:ring-1 focus:ring-error'
+       : 'border-outline-variant focus:border-status-active focus:ring-1 focus:ring-status-active'}`;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
 
       {/* ── Họ và tên ── */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="reg-name" className="text-xs font-semibold text-[#44474c] tracking-wide">
-          Họ và tên <span className="text-[#ba1a1a]">*</span>
+        <label htmlFor="reg-name" className="text-xs font-semibold text-on-surface-variant tracking-wide">
+          Họ và tên <span className="text-error">*</span>
         </label>
         <div className="relative">
-          <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="reg-name"
             type="text"
@@ -125,7 +125,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
           />
         </div>
         {errors.hoTen && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.hoTen}
           </span>
         )}
@@ -133,11 +133,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
 
       {/* ── Email ── */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="reg-email" className="text-xs font-semibold text-[#44474c] tracking-wide">
-          Email <span className="text-[#ba1a1a]">*</span>
+        <label htmlFor="reg-email" className="text-xs font-semibold text-on-surface-variant tracking-wide">
+          Email <span className="text-error">*</span>
         </label>
         <div className="relative">
-          <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="reg-email"
             type="email"
@@ -149,7 +149,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
           />
         </div>
         {errors.email && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.email}
           </span>
         )}
@@ -157,12 +157,12 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
 
       {/* ── Số điện thoại (tùy chọn) ── */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="reg-phone" className="text-xs font-semibold text-[#44474c] tracking-wide">
+        <label htmlFor="reg-phone" className="text-xs font-semibold text-on-surface-variant tracking-wide">
           Số điện thoại
-          <span className="ml-1 font-normal text-[#74777d]">(tùy chọn)</span>
+          <span className="ml-1 font-normal text-outline">(tùy chọn)</span>
         </label>
         <div className="relative">
-          <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="reg-phone"
             type="tel"
@@ -174,7 +174,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
           />
         </div>
         {errors.soDienThoai && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.soDienThoai}
           </span>
         )}
@@ -182,11 +182,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
 
       {/* ── Mật khẩu ── */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="reg-password" className="text-xs font-semibold text-[#44474c] tracking-wide">
-          Mật khẩu <span className="text-[#ba1a1a]">*</span>
+        <label htmlFor="reg-password" className="text-xs font-semibold text-on-surface-variant tracking-wide">
+          Mật khẩu <span className="text-error">*</span>
         </label>
         <div className="relative">
-          <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="reg-password"
             type={showPass ? 'text' : 'password'}
@@ -199,7 +199,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
           <button
             type="button"
             onClick={() => setShowPass(!showPass)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#74777d] hover:text-[#191c1d] transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-[#191c1d] transition-colors"
             aria-label={showPass ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           >
             {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -209,7 +209,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
         {/* Thanh độ mạnh mật khẩu */}
         {form.matKhau && strength && (
           <div className="flex flex-col gap-1 mt-0.5">
-            <div className="h-1 w-full rounded-full overflow-hidden bg-[#e1e3e4]">
+            <div className="h-1 w-full rounded-full overflow-hidden bg-surface-variant">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
@@ -225,7 +225,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
         )}
 
         {errors.matKhau && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.matKhau}
           </span>
         )}
@@ -233,11 +233,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
 
       {/* ── Xác nhận mật khẩu ── */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="reg-confirm" className="text-xs font-semibold text-[#44474c] tracking-wide">
-          Xác nhận mật khẩu <span className="text-[#ba1a1a]">*</span>
+        <label htmlFor="reg-confirm" className="text-xs font-semibold text-on-surface-variant tracking-wide">
+          Xác nhận mật khẩu <span className="text-error">*</span>
         </label>
         <div className="relative">
-          <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="reg-confirm"
             type={showConfirm ? 'text' : 'password'}
@@ -250,7 +250,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
           <button
             type="button"
             onClick={() => setShowConfirm(!showConfirm)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#74777d] hover:text-[#191c1d] transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-[#191c1d] transition-colors"
             aria-label={showConfirm ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           >
             {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -265,7 +265,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onRegister, isLoadin
           )}
         </div>
         {errors.xacNhanMatKhau && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.xacNhanMatKhau}
           </span>
         )}

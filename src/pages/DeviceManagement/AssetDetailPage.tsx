@@ -24,7 +24,7 @@ const STATUS_STYLE: Record<string, { bg: string; text: string; dot: string; labe
 };
 
 const REPAIR_RESULT_ICON: Record<number, React.ReactNode> = {
-  1: <CheckCircle size={14} className="text-[#26a69a]" />,
+  1: <CheckCircle size={14} className="text-status-active" />,
   2: <XCircle     size={14} className="text-[#ef5350]" />,
   3: <AlertCircle size={14} className="text-amber-500" />,
 };
@@ -80,7 +80,7 @@ function fmtMoney(n: number | null) {
 const Card: React.FC<{ title: string; icon: React.ReactNode; children: React.ReactNode; className?: string }> = ({
   title, icon, children, className = '',
 }) => (
-  <div className={`bg-white rounded-xl border border-[#e1e3e4] overflow-hidden ${className}`} style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+  <div className={`bg-white rounded-xl border border-surface-variant overflow-hidden ${className}`} style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
     <div className="flex items-center gap-2 px-5 py-3 border-b border-[#f0f2f5]" style={{ backgroundColor: '#fafbff' }}>
       <span style={{ color: '#1a237e' }}>{icon}</span>
       <h3 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#1a237e', fontFamily: 'Manrope, sans-serif' }}>
@@ -93,7 +93,7 @@ const Card: React.FC<{ title: string; icon: React.ReactNode; children: React.Rea
 
 const Row: React.FC<{ label: string; value?: string | number | null; mono?: boolean }> = ({ label, value, mono }) => (
   <div className="flex items-start justify-between py-1.5 border-b border-[#f5f5f5] last:border-0 gap-3">
-    <span className="text-[12px] text-[#74777d] shrink-0 w-32">{label}</span>
+    <span className="text-[12px] text-outline shrink-0 w-32">{label}</span>
     <span className={`text-[13px] text-right text-[#191c1d] font-medium flex-1 ${mono ? 'font-mono' : ''}`}>
       {value ?? '—'}
     </span>
@@ -171,7 +171,7 @@ const AssetEditModal: React.FC<{
         style={{ boxShadow: '0px 12px 32px rgba(0,0,0,0.20)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e1e3e4] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-surface-variant shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(26,35,126,0.1)' }}>
               <Edit2 size={15} style={{ color: '#1a237e' }} />
@@ -180,12 +180,12 @@ const AssetEditModal: React.FC<{
               <h2 className="font-bold text-[15px] text-[#191c1d]" style={{ fontFamily: 'Manrope, sans-serif' }}>
                 Chỉnh sửa thông tin
               </h2>
-              <p className="text-[11px] text-[#74777d] font-mono">{asset.code}</p>
+              <p className="text-[11px] text-outline font-mono">{asset.code}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors"
           >
             <X size={16} />
           </button>
@@ -199,21 +199,21 @@ const AssetEditModal: React.FC<{
             <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#1a237e' }}>Thông tin cơ bản</p>
 
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-[#44474c]">Tên tài sản <span className="text-[#ba1a1a]">*</span></label>
+              <label className="text-xs font-semibold text-on-surface-variant">Tên tài sản <span className="text-error">*</span></label>
               <input
                 type="text" required value={form.TenTaiSan}
                 onChange={e => set('TenTaiSan', e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
+                className="w-full px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#44474c]">Loại tài sản</label>
+                <label className="text-xs font-semibold text-on-surface-variant">Loại tài sản</label>
                 <select
                   value={form.MaLoai}
                   onChange={e => set('MaLoai', e.target.value ? Number(e.target.value) : '')}
-                  className="w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] outline-none bg-white"
+                  className="w-full px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] outline-none bg-white"
                 >
                   <option value="">— Chọn loại —</option>
                   {flatCats.map(cat => (
@@ -225,11 +225,11 @@ const AssetEditModal: React.FC<{
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-[#44474c]">Trạng thái</label>
+                <label className="text-xs font-semibold text-on-surface-variant">Trạng thái</label>
                 <select
                   value={form.TrangThai}
                   onChange={e => set('TrangThai', Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] outline-none bg-white"
+                  className="w-full px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] outline-none bg-white"
                 >
                   {STATUS_OPTIONS_EDIT.map(({ value, label }) => (
                     <option key={value} value={value}>{label}</option>
@@ -250,7 +250,7 @@ const AssetEditModal: React.FC<{
                 { key: 'ThoiGianBaoHanh', label: 'Bảo hành (tháng)', type: 'number', min: 0,    placeholder: '24'   },
               ] as const).map(({ key, label, type, min, placeholder }) => (
                 <div key={key} className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-[#44474c]">{label}</label>
+                  <label className="text-xs font-semibold text-on-surface-variant">{label}</label>
                   <input
                     type={type}
                     min={min || undefined}
@@ -260,7 +260,7 @@ const AssetEditModal: React.FC<{
                       const v = e.target.value;
                       set(key as keyof EditForm, (type === 'number' ? (v ? Number(v) : '') : v) as EditForm[keyof EditForm]);
                     }}
-                    className="w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
+                    className="w-full px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
                   />
                 </div>
               ))}
@@ -288,12 +288,12 @@ const AssetEditModal: React.FC<{
                       <input
                         type="text" value={key} placeholder="Tên (VD: CPU)"
                         onChange={e => setSpecKey(i, e.target.value)}
-                        className="flex-1 px-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
+                        className="flex-1 px-3 py-1.5 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
                       />
                       <input
                         type="text" value={val} placeholder="Giá trị"
                         onChange={e => setSpecVal(i, e.target.value)}
-                        className="flex-1 px-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
+                        className="flex-1 px-3 py-1.5 text-sm border border-outline-variant rounded-lg focus:border-[#1a237e] focus:ring-1 focus:ring-[#1a237e] outline-none"
                       />
                       <button
                         type="button" onClick={() => removeSpec(i)}
@@ -309,17 +309,17 @@ const AssetEditModal: React.FC<{
           </div>
 
           {err && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-[#ffebee] text-[#ba1a1a] text-sm">
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-[#ffebee] text-error text-sm">
               <AlertCircle size={15} /> {err}
             </div>
           )}
         </form>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl shrink-0">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl shrink-0">
           <button
             type="button" onClick={onClose}
-            className="px-4 py-2 text-sm font-semibold rounded-lg border border-[#c4c6cd] text-[#44474c] bg-white hover:bg-[#f3f4f5] transition-colors"
+            className="px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-white hover:bg-surface-container-low transition-colors"
           >
             Huỷ
           </button>
@@ -403,11 +403,11 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
   /* loading skeleton */
   if (loading) return (
     <div className="p-8 flex flex-col gap-4 animate-pulse">
-      <div className="h-8 bg-[#e1e3e4] rounded w-40" />
-      <div className="h-36 bg-[#e1e3e4] rounded-xl" />
+      <div className="h-8 bg-surface-variant rounded w-40" />
+      <div className="h-36 bg-surface-variant rounded-xl" />
       <div className="grid grid-cols-2 gap-4">
-        <div className="h-44 bg-[#e1e3e4] rounded-xl" />
-        <div className="h-44 bg-[#e1e3e4] rounded-xl" />
+        <div className="h-44 bg-surface-variant rounded-xl" />
+        <div className="h-44 bg-surface-variant rounded-xl" />
       </div>
     </div>
   );
@@ -417,7 +417,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
     <div className="flex items-center justify-center p-16">
       <div className="text-center">
         <AlertCircle size={36} className="mx-auto mb-3 text-[#ef5350]" />
-        <p className="text-[#44474c] text-sm mb-4">{error ?? 'Không tìm thấy thiết bị'}</p>
+        <p className="text-on-surface-variant text-sm mb-4">{error ?? 'Không tìm thấy thiết bị'}</p>
         <button onClick={onBack} className="text-[#1a237e] text-sm font-semibold underline">← Quay lại</button>
       </div>
     </div>
@@ -456,7 +456,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
           </button>
           <button
             onClick={() => setShowDel(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-[#ba1a1a] text-[#ba1a1a] hover:bg-[#ffebee] transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-error text-error hover:bg-[#ffebee] transition-colors"
           >
             <Trash2 size={14} /> Xóa
           </button>
@@ -464,7 +464,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
       </div>
 
       {/* ── Hero ── */}
-      <div className="bg-white rounded-xl border border-[#e1e3e4] overflow-hidden" style={{ boxShadow: '0 4px 16px rgba(26,35,126,0.08)' }}>
+      <div className="bg-white rounded-xl border border-surface-variant overflow-hidden" style={{ boxShadow: '0 4px 16px rgba(26,35,126,0.08)' }}>
         <div className="flex">
           <div className="w-1.5 shrink-0" style={{ background: 'linear-gradient(180deg,#1a237e 0%,#3949ab 100%)' }} />
           <div className="flex-1 px-6 py-5">
@@ -492,7 +492,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
                   <h1 className="text-xl font-bold text-[#191c1d] leading-tight" style={{ fontFamily: 'Manrope, sans-serif' }}>
                     {asset.name}
                   </h1>
-                  <p className="text-sm text-[#74777d] mt-0.5 font-mono">Mã: {asset.code}</p>
+                  <p className="text-sm text-outline mt-0.5 font-mono">Mã: {asset.code}</p>
                 </div>
               </div>
 
@@ -564,7 +564,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
                 <div>
                   <p className="text-sm font-semibold text-[#191c1d]">{asset.supplierName ?? '—'}</p>
                   {asset.supplierPhone && (
-                    <p className="text-xs text-[#74777d] flex items-center gap-1 mt-0.5">
+                    <p className="text-xs text-outline flex items-center gap-1 mt-0.5">
                       <Phone size={11} /> {asset.supplierPhone}
                     </p>
                   )}
@@ -573,7 +573,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
               <Row label="Bảo hành" value={asset.warrantyMonths ? `${asset.warrantyMonths} tháng` : null} />
             </div>
 
-            <div className="shrink-0 flex flex-col items-center p-2 rounded-xl bg-white border border-[#e1e3e4] qrcode-svg-container" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+            <div className="shrink-0 flex flex-col items-center p-2 rounded-xl bg-white border border-surface-variant qrcode-svg-container" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
               <QRCodeSVG 
                 value={`Mã: ${asset.code}\nTên: ${asset.name}\nLoại: ${asset.categoryName || '—'}\nTrạng thái: ${asset.statusLabel || '—'}\n${asset.specs ? Object.entries(asset.specs).map(([k, v]) => `${k}: ${v}`).join('\n') : ''}`} 
                 size={84} 
@@ -597,7 +597,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-[#191c1d] truncate">{c.name}</p>
-                    <p className="text-[11px] text-[#74777d]">{c.categoryName} · {c.code}</p>
+                    <p className="text-[11px] text-outline">{c.categoryName} · {c.code}</p>
                   </div>
                 </li>
               ))}
@@ -614,29 +614,29 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
           <div className="overflow-x-auto">
             <table className="w-full text-sm" style={{ minWidth: '560px' }}>
               <thead>
-                <tr className="border-b border-[#e1e3e4]">
+                <tr className="border-b border-surface-variant">
                   {['Ngày sửa', 'Mô tả', 'Kỹ thuật viên', 'Chi phí', 'Kết quả'].map((h) => (
-                    <th key={h} className="pb-2 pr-4 text-left text-[11px] font-semibold uppercase tracking-wider text-[#74777d]">{h}</th>
+                    <th key={h} className="pb-2 pr-4 text-left text-[11px] font-semibold uppercase tracking-wider text-outline">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {repairs.map((r: RepairHistory) => (
                   <tr key={r.id} className="border-b border-[#f5f5f5] last:border-0 hover:bg-[#fafbff] transition-colors">
-                    <td className="py-2.5 pr-4 text-[#44474c] whitespace-nowrap">
+                    <td className="py-2.5 pr-4 text-on-surface-variant whitespace-nowrap">
                       <div className="flex items-center gap-1.5"><Calendar size={12} className="text-[#9ea3aa]" />{fmt(r.date)}</div>
                     </td>
-                    <td className="py-2.5 pr-4 text-[#191c1d] max-w-[200px]">
+                    <td className="py-2.5 pr-4 text-[#191c1d] max-w-50">
                       <span className="line-clamp-2">{r.description ?? '—'}</span>
                     </td>
                     <td className="py-2.5 pr-4 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5 text-[#44474c]"><User size={12} className="text-[#9ea3aa]" />{r.technicianName ?? '—'}</div>
+                      <div className="flex items-center gap-1.5 text-on-surface-variant"><User size={12} className="text-[#9ea3aa]" />{r.technicianName ?? '—'}</div>
                     </td>
                     <td className="py-2.5 pr-4 font-medium tabular-nums whitespace-nowrap text-[#191c1d]">{fmtMoney(r.cost)}</td>
                     <td className="py-2.5">
                       <div className="flex items-center gap-1.5">
                         {REPAIR_RESULT_ICON[r.result]}
-                        <span className="text-[12px] text-[#44474c]">{r.resultLabel ?? '—'}</span>
+                        <span className="text-[12px] text-on-surface-variant">{r.resultLabel ?? '—'}</span>
                       </div>
                     </td>
                   </tr>
@@ -650,7 +650,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
       {/* ── Footer actions ── */}
       <div className="flex items-center gap-3 pb-4">
         <button 
-          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-[#c4c6cd] text-[#44474c] bg-white hover:bg-[#f3f4f5] transition-colors"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-white hover:bg-surface-container-low transition-colors"
           onClick={() => {
             const svg = document.querySelector('.qrcode-svg-container svg');
             if (!svg) return;

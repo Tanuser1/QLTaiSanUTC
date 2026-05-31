@@ -150,7 +150,7 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
-      className="flex-shrink-0 z-30 flex flex-col overflow-hidden relative h-full"
+      className="shrink-0 z-30 flex flex-col overflow-hidden relative h-full"
       style={{ width: '280px', backgroundColor: '#1a237e', boxShadow: '4px 0 20px rgba(0,0,0,0.25)' }}
     >
       {/* ── LOGO ── */}
@@ -212,7 +212,7 @@ export const Sidebar: React.FC = () => {
                 {/* Badge (số > 0 mới hiện) */}
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    className="shrink-0 text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
+                    className="shrink-0 text-[10px] font-bold rounded-full min-w-4.5 h-4.5 flex items-center justify-center px-1"
                     style={{ backgroundColor: '#ef5350', color: '#fff' }}
                   >
                     {item.badge}

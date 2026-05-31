@@ -38,7 +38,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         style={{ boxShadow: '0px 12px 32px rgba(0,0,0,0.20)' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#e1e3e4]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-surface-variant">
           <div className="flex items-center gap-2.5">
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center"
@@ -58,7 +58,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </div>
           <button
             onClick={onCancel}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors"
           >
             <X size={16} />
           </button>
@@ -66,16 +66,16 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
         {/* Body */}
         <div className="px-5 py-4">
-          <p className="text-sm text-[#44474c]" style={{ fontFamily: 'Inter, sans-serif' }}>
+          <p className="text-sm text-on-surface-variant" style={{ fontFamily: 'Inter, sans-serif' }}>
             {message}
           </p>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl">
+        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl">
           <button
             onClick={onCancel}
-            className="px-4 py-1.5 text-sm font-semibold rounded border border-[#74777d] text-[#1a2b3c] hover:bg-[#edeeef] transition-colors"
+            className="px-4 py-1.5 text-sm font-semibold rounded border border-outline text-primary-container hover:bg-surface transition-colors"
             style={{ fontFamily: 'Inter, sans-serif' }}
           >
             {cancelLabel}

@@ -122,8 +122,9 @@ const ApproveModal: React.FC<ApproveModalProps> = ({ report, onClose, onConfirm 
 
 /* ── Status badge ── */
 const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
-  if (status === 'pending')  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200"><Clock size={11}/>Chờ duyệt</span>;
-  if (status === 'approved') return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200"><CheckCircle2 size={11}/>Đã duyệt</span>;
+  if (status === 'pending')   return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200"><Clock size={11}/>Chờ duyệt</span>;
+  if (status === 'approved')  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200"><CheckCircle2 size={11}/>Đã duyệt</span>;
+  if (status === 'completed') return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"><CheckCircle2 size={11}/>Hoàn thành</span>;
   return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200"><XCircle size={11}/>Từ chối</span>;
 };
 
@@ -154,13 +155,18 @@ const BGHDashboard: React.FC = () => {
     setIsLoading(true);
     try {
       // BGH backend mặc định chỉ trả TrangThai=1, phải gọi riêng từng trạng thái
-      const [pendingRes, approvedRes, rejectedRes] = await Promise.all([
+      const [pendingRes, approvedRes, rejectedRes, completedRes] = await Promise.all([
         bienbanService.getAll({ TrangThai: '1', limit: 100 }),
         bienbanService.getAll({ TrangThai: '2', limit: 100 }),
         bienbanService.getAll({ TrangThai: '3', limit: 100 }),
+        bienbanService.getAll({ TrangThai: '4', limit: 100 }),
       ]);
       setPending(pendingRes.items ?? []);
-      setHistory([...(approvedRes.items ?? []), ...(rejectedRes.items ?? [])]);
+      setHistory([
+        ...(approvedRes.items  ?? []),
+        ...(rejectedRes.items  ?? []),
+        ...(completedRes.items ?? []),
+      ]);
     } catch {
       console.error('Lỗi khi tải biên bản');
     } finally {
@@ -193,7 +199,7 @@ const BGHDashboard: React.FC = () => {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-[#191c1d]">Biên bản sửa chữa</h1>
-        <p className="text-sm text-[#74777d] mt-1">Phê duyệt kinh phí và tra cứu lịch sử xử lý biên bản</p>
+        <p className="text-sm text-outline mt-1">Phê duyệt kinh phí và tra cứu lịch sử xử lý biên bản</p>
       </div>
 
       {/* Tabs */}
@@ -225,7 +231,7 @@ const BGHDashboard: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="bg-white rounded-xl shadow-sm border border-[#e1e3e4] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-surface-variant overflow-hidden">
         {isLoading ? (
           <div className="p-10 text-center text-sm text-gray-400">Đang tải dữ liệu...</div>
         ) : tab === 'pending' ? (

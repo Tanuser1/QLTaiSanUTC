@@ -161,7 +161,7 @@ const MaintenanceHistoryPage: React.FC = () => {
     return result;
   })();
 
-  const inputCls = 'px-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] outline-none';
+  const inputCls = 'px-3 py-1.5 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active outline-none';
 
   return (
     <div className="flex-1 p-8 flex flex-col gap-5">
@@ -170,17 +170,17 @@ const MaintenanceHistoryPage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}>
-            <Wrench size={20} className="text-[#26a69a]" />
+            <Wrench size={20} className="text-status-active" />
           </div>
           <div>
             <h1 className="font-manrope font-bold text-xl text-[#191c1d]">Lịch sử Sửa chữa</h1>
-            <p className="text-xs text-[#74777d]">
+            <p className="text-xs text-outline">
               {summary ? `${summary.total} lần · ${fmtCurrency(summary.totalCost)}` : 'Đang tải...'}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={fetchData} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-[#44474c] border border-[#c4c6cd] hover:bg-[#f3f4f5] transition-colors">
+          <button onClick={fetchData} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors">
             <RefreshCw size={14} />
             Làm mới
           </button>
@@ -199,29 +199,29 @@ const MaintenanceHistoryPage: React.FC = () => {
       {/* ── Filter bar ── */}
       <div className="bg-white rounded-xl px-5 py-4 flex flex-wrap gap-3 items-end" style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-semibold text-[#44474c]">Từ ngày</span>
+          <span className="text-xs font-semibold text-on-surface-variant">Từ ngày</span>
           <input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(1); }} className={inputCls} />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-semibold text-[#44474c]">Đến ngày</span>
+          <span className="text-xs font-semibold text-on-surface-variant">Đến ngày</span>
           <input type="date" value={to} onChange={e => { setTo(e.target.value); setPage(1); }} className={inputCls} />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-semibold text-[#44474c]">Khoa</span>
+          <span className="text-xs font-semibold text-on-surface-variant">Khoa</span>
           <select value={filterKhoa} onChange={e => applyFilter(setFilterKhoa)(e.target.value)} className={inputCls}>
             <option value="">Tất cả khoa</option>
             {depts.map(d => <option key={d.id} value={String(d.id)}>{d.name}</option>)}
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-semibold text-[#44474c]">KTV</span>
+          <span className="text-xs font-semibold text-on-surface-variant">KTV</span>
           <select value={filterKTV} onChange={e => applyFilter(setFilterKTV)(e.target.value)} className={inputCls}>
             <option value="">Tất cả KTV</option>
             {ktvs.map(k => <option key={k.id} value={String(k.id)}>{k.name}</option>)}
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-semibold text-[#44474c]">Kết quả</span>
+          <span className="text-xs font-semibold text-on-surface-variant">Kết quả</span>
           <select value={filterResult} onChange={e => applyFilter(setFilterResult)(e.target.value)} className={inputCls}>
             <option value="">Tất cả</option>
             <option value="1">✅ Đã sửa xong</option>
@@ -241,7 +241,7 @@ const MaintenanceHistoryPage: React.FC = () => {
             { label: 'Cần thay thế',    value: summary.needReplace, color: '#b45309', bg: '#fef3c7'  },
           ].map(c => (
             <div key={c.label} className="bg-white rounded-xl px-4 py-3 flex items-center justify-between" style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-              <span className="text-sm text-[#44474c]">{c.label}</span>
+              <span className="text-sm text-on-surface-variant">{c.label}</span>
               <span className="text-xl font-bold px-2 py-0.5 rounded-lg" style={{ color: c.color, backgroundColor: c.bg }}>{c.value}</span>
             </div>
           ))}
@@ -251,18 +251,18 @@ const MaintenanceHistoryPage: React.FC = () => {
       {/* ── Table card ── */}
       <div className="bg-white rounded-xl overflow-hidden flex flex-col" style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
         {/* Toolbar */}
-        <div className="px-5 py-3.5 border-b border-[#f3f4f5] flex items-center">
+        <div className="px-5 py-3.5 border-b border-surface-container-low flex items-center">
           <span className="text-sm font-semibold text-[#191c1d]">Danh sách lần sửa chữa</span>
-          <span className="ml-auto text-xs text-[#74777d]">{pag?.total ?? 0} bản ghi</span>
+          <span className="ml-auto text-xs text-outline">{pag?.total ?? 0} bản ghi</span>
         </div>
 
         {/* Content */}
         {loading ? (
           <div>
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="grid grid-cols-8 gap-4 px-5 py-3 border-b border-[#f3f4f5] animate-pulse">
+              <div key={i} className="grid grid-cols-8 gap-4 px-5 py-3 border-b border-surface-container-low animate-pulse">
                 {Array.from({ length: 8 }).map((__, j) => (
-                  <div key={j} className="h-3 bg-[#e1e3e4] rounded" />
+                  <div key={j} className="h-3 bg-surface-variant rounded" />
                 ))}
               </div>
             ))}
@@ -270,7 +270,7 @@ const MaintenanceHistoryPage: React.FC = () => {
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <AlertTriangle size={32} className="text-red-400" />
-            <p className="text-sm text-[#74777d]">{error}</p>
+            <p className="text-sm text-outline">{error}</p>
             <button onClick={fetchData} className="px-4 py-2 text-sm font-semibold text-white rounded-lg" style={{ backgroundColor: '#26a69a' }}>
               Thử lại
             </button>
@@ -292,37 +292,37 @@ const MaintenanceHistoryPage: React.FC = () => {
               </thead>
               <tbody>
                 {items.length === 0 ? (
-                  <tr><td colSpan={8} className="py-16 text-center text-sm text-[#74777d]">Không có dữ liệu trong khoảng thời gian đã chọn</td></tr>
+                  <tr><td colSpan={8} className="py-16 text-center text-sm text-outline">Không có dữ liệu trong khoảng thời gian đã chọn</td></tr>
                 ) : items.map((r, i) => {
                   const rc = RESULT_CONFIG[r.result] ?? { label: r.resultLabel, color: '#44474c', bg: '#f3f4f5', icon: '' };
                   return (
-                    <tr key={r.id} className="border-b border-[#f3f4f5] hover:bg-[#fafafa] transition-colors">
-                      <td className="px-4 py-3 text-center text-xs text-[#74777d]">
+                    <tr key={r.id} className="border-b border-surface-container-low hover:bg-[#fafafa] transition-colors">
+                      <td className="px-4 py-3 text-center text-xs text-outline">
                         {(page - 1) * limit + i + 1}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#f3f4f5] text-[#44474c]">
+                          <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant">
                             {r.assetCode}
                           </span>
-                          <span className="font-medium text-[#191c1d] max-w-[150px] truncate">{r.assetName}</span>
+                          <span className="font-medium text-[#191c1d] max-w-37.5 truncate">{r.assetName}</span>
                         </div>
                         {r.description && (
-                          <p className="text-xs text-[#74777d] mt-0.5 max-w-[220px] truncate">{r.description}</p>
+                          <p className="text-xs text-outline mt-0.5 max-w-55 truncate">{r.description}</p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-[#44474c] whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap">
                         {r.roomName}
                         {r.building && r.building !== '—' && (
-                          <span className="block text-xs text-[#74777d]">{r.building}</span>
+                          <span className="block text-xs text-outline">{r.building}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-[#44474c] whitespace-nowrap">{r.khoaName}</td>
-                      <td className="px-4 py-3 text-center text-sm text-[#44474c] whitespace-nowrap">{fmtDate(r.date)}</td>
+                      <td className="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap">{r.khoaName}</td>
+                      <td className="px-4 py-3 text-center text-sm text-on-surface-variant whitespace-nowrap">{fmtDate(r.date)}</td>
                       <td className="px-4 py-3 text-right text-sm font-semibold text-[#191c1d] whitespace-nowrap">
-                        {r.cost > 0 ? fmtCurrency(r.cost) : <span className="text-[#c4c6cd]">—</span>}
+                        {r.cost > 0 ? fmtCurrency(r.cost) : <span className="text-outline-variant">—</span>}
                       </td>
-                      <td className="px-4 py-3 text-sm text-[#44474c] whitespace-nowrap">{r.ktvName}</td>
+                      <td className="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap">{r.ktvName}</td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap"
@@ -341,25 +341,25 @@ const MaintenanceHistoryPage: React.FC = () => {
 
         {/* Pagination */}
         {(pag?.totalPages ?? 1) > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-[#f3f4f5] bg-[#f8f9fa]">
-            <span className="text-xs text-[#74777d]">
+          <div className="flex items-center justify-between px-5 py-3 border-t border-surface-container-low bg-[#f8f9fa]">
+            <span className="text-xs text-outline">
               Hiển thị {Math.min((page - 1) * limit + 1, pag?.total ?? 0)}–{Math.min(page * limit, pag?.total ?? 0)} / {pag?.total ?? 0}
             </span>
             <div className="flex items-center gap-1">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="w-7 h-7 rounded flex items-center justify-center text-[#44474c] hover:bg-[#e1e3e4] disabled:opacity-40 transition-colors">
+              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 transition-colors">
                 <ChevronLeft size={14} />
               </button>
               {pageButtons.map((p, i) =>
                 p === '…' ? (
-                  <span key={`e-${i}`} className="w-7 h-7 flex items-center justify-center text-xs text-[#74777d]">…</span>
+                  <span key={`e-${i}`} className="w-7 h-7 flex items-center justify-center text-xs text-outline">…</span>
                 ) : (
                   <button key={p} onClick={() => setPage(p as number)}
-                    className={`w-7 h-7 rounded text-xs flex items-center justify-center transition-colors ${p === page ? 'text-white font-semibold' : 'text-[#44474c] hover:bg-[#e1e3e4]'}`}
+                    className={`w-7 h-7 rounded text-xs flex items-center justify-center transition-colors ${p === page ? 'text-white font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'}`}
                     style={p === page ? { backgroundColor: '#26a69a' } : {}}
                   >{p}</button>
                 )
               )}
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="w-7 h-7 rounded flex items-center justify-center text-[#44474c] hover:bg-[#e1e3e4] disabled:opacity-40 transition-colors">
+              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 transition-colors">
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -370,35 +370,35 @@ const MaintenanceHistoryPage: React.FC = () => {
       {/* ── Summary footer ── */}
       {summary && !loading && (
         <div className="bg-white rounded-xl px-6 py-5" style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}>
-          <h3 className="text-sm font-bold text-[#191c1d] mb-4 pb-2 border-b border-[#f3f4f5]">
+          <h3 className="text-sm font-bold text-[#191c1d] mb-4 pb-2 border-b border-surface-container-low">
             TỔNG KẾT KỲ BÁO CÁO
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div>
-              <p className="text-xs text-[#74777d]">Tổng lần sửa chữa</p>
+              <p className="text-xs text-outline">Tổng lần sửa chữa</p>
               <p className="text-lg font-bold text-[#191c1d]">{summary.total}</p>
             </div>
             <div>
-              <p className="text-xs text-[#74777d]">Tổng chi phí</p>
+              <p className="text-xs text-outline">Tổng chi phí</p>
               <p className="text-lg font-bold text-[#191c1d]">{fmtCurrency(summary.totalCost)}</p>
             </div>
             <div>
-              <p className="text-xs text-[#74777d]">Sửa thành công</p>
+              <p className="text-xs text-outline">Sửa thành công</p>
               <p className="text-lg font-bold text-[#15803d]">
                 {summary.done}
                 {summary.total > 0 && (
-                  <span className="text-sm font-normal text-[#74777d] ml-1.5">
+                  <span className="text-sm font-normal text-outline ml-1.5">
                     ({Math.round((summary.done / summary.total) * 100)}%)
                   </span>
                 )}
               </p>
             </div>
             <div>
-              <p className="text-xs text-[#74777d]">Không sửa được</p>
+              <p className="text-xs text-outline">Không sửa được</p>
               <p className="text-lg font-bold text-[#dc2626]">
                 {summary.failed}
                 {summary.total > 0 && (
-                  <span className="text-sm font-normal text-[#74777d] ml-1.5">
+                  <span className="text-sm font-normal text-outline ml-1.5">
                     ({Math.round((summary.failed / summary.total) * 100)}%)
                   </span>
                 )}
@@ -406,19 +406,19 @@ const MaintenanceHistoryPage: React.FC = () => {
             </div>
             {summary.highestCost && (
               <div>
-                <p className="text-xs text-[#74777d]">Chi phí cao nhất</p>
+                <p className="text-xs text-outline">Chi phí cao nhất</p>
                 <p className="text-sm font-semibold text-[#191c1d]">
-                  <span className="font-mono text-xs bg-[#f3f4f5] px-1 rounded mr-1">{summary.highestCost.code}</span>
+                  <span className="font-mono text-xs bg-surface-container-low px-1 rounded mr-1">{summary.highestCost.code}</span>
                   {fmtCurrency(summary.highestCost.cost)}
                 </p>
               </div>
             )}
             {summary.topKTV && (
               <div>
-                <p className="text-xs text-[#74777d]">KTV nhiều nhất</p>
+                <p className="text-xs text-outline">KTV nhiều nhất</p>
                 <p className="text-sm font-semibold text-[#191c1d]">
                   {summary.topKTV.name}
-                  <span className="text-xs font-normal text-[#74777d] ml-1">— {summary.topKTV.count} lần</span>
+                  <span className="text-xs font-normal text-outline ml-1">— {summary.topKTV.count} lần</span>
                 </p>
               </div>
             )}

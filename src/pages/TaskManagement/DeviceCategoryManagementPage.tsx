@@ -69,11 +69,11 @@ const DeviceCategoryManagementPage: React.FC = () => {
 
       {/* ── List ── */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-24 text-[#74777d]">
+        <div className="flex items-center justify-center py-24 text-outline">
           <p className="text-sm">Đang tải...</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-[#e1e3e4] overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+        <div className="bg-white rounded-xl border border-surface-variant overflow-hidden" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
           {/* Header */}
           <div
             className="grid gap-3 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-white border-b"
@@ -87,7 +87,7 @@ const DeviceCategoryManagementPage: React.FC = () => {
           </div>
 
           {categories.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-[#74777d]">
+            <div className="flex flex-col items-center justify-center py-16 text-outline">
               <Tag size={32} className="mb-3 opacity-30" />
               <p className="text-sm">Chưa có loại tài sản nào</p>
             </div>
@@ -103,24 +103,24 @@ const DeviceCategoryManagementPage: React.FC = () => {
                   }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'rgba(26,35,126,0.08)' }}>
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: 'rgba(26,35,126,0.08)' }}>
                       <Tag size={13} style={{ color: '#1a237e' }} />
                     </div>
                     <div>
                       <span className="text-sm font-semibold text-[#191c1d]">{cat.name}</span>
-                      {cat.note && <p className="text-[11px] text-[#74777d] truncate max-w-[160px]">{cat.note}</p>}
+                      {cat.note && <p className="text-[11px] text-outline truncate max-w-40">{cat.note}</p>}
                     </div>
                   </div>
-                  <span className="text-xs font-mono text-[#74777d]">{cat.code ?? '—'}</span>
-                  <span className="text-xs text-[#74777d]">{cat.group ?? '—'}</span>
+                  <span className="text-xs font-mono text-outline">{cat.code ?? '—'}</span>
+                  <span className="text-xs text-outline">{cat.group ?? '—'}</span>
                   <span className="text-sm font-semibold tabular-nums text-[#1a237e] text-right">
                     {cat.children.length}
                   </span>
                   <div className="flex items-center justify-center gap-2">
-                    <button onClick={() => setEditingCategory(cat)} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#44474c] hover:bg-[#e8eaf6] hover:text-[#1a237e] transition-colors" title="Chỉnh sửa">
+                    <button onClick={() => setEditingCategory(cat)} className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-[#e8eaf6] hover:text-[#1a237e] transition-colors" title="Chỉnh sửa">
                       <Edit2 size={14} />
                     </button>
-                    <button onClick={() => setDeletingCategory(cat)} className="w-8 h-8 rounded-lg flex items-center justify-center text-[#44474c] hover:bg-[#ffebee] hover:text-[#ba1a1a] transition-colors" title="Xoá">
+                    <button onClick={() => setDeletingCategory(cat)} className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-[#ffebee] hover:text-error transition-colors" title="Xoá">
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -134,17 +134,17 @@ const DeviceCategoryManagementPage: React.FC = () => {
                     style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr 120px', borderBottom: '1px solid #f0f2f5' }}
                   >
                     <div className="flex items-center gap-2 pl-8">
-                      <ChevronRight size={12} className="text-[#c4c6cd] flex-shrink-0" />
-                      <span className="text-xs text-[#44474c]">{child.name}</span>
+                      <ChevronRight size={12} className="text-outline-variant shrink-0" />
+                      <span className="text-xs text-on-surface-variant">{child.name}</span>
                     </div>
-                    <span className="text-xs font-mono text-[#74777d]">{child.code ?? '—'}</span>
-                    <span className="text-xs text-[#74777d]">{child.group ?? '—'}</span>
-                    <span className="text-xs text-right text-[#74777d]">—</span>
+                    <span className="text-xs font-mono text-outline">{child.code ?? '—'}</span>
+                    <span className="text-xs text-outline">{child.group ?? '—'}</span>
+                    <span className="text-xs text-right text-outline">—</span>
                     <div className="flex items-center justify-center gap-2">
-                      <button onClick={() => setEditingCategory(child)} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#44474c] hover:bg-[#e8eaf6] hover:text-[#1a237e] transition-colors" title="Chỉnh sửa">
+                      <button onClick={() => setEditingCategory(child)} className="w-7 h-7 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-[#e8eaf6] hover:text-[#1a237e] transition-colors" title="Chỉnh sửa">
                         <Edit2 size={13} />
                       </button>
-                      <button onClick={() => setDeletingCategory(child)} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#44474c] hover:bg-[#ffebee] hover:text-[#ba1a1a] transition-colors" title="Xoá">
+                      <button onClick={() => setDeletingCategory(child)} className="w-7 h-7 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-[#ffebee] hover:text-error transition-colors" title="Xoá">
                         <Trash2 size={13} />
                       </button>
                     </div>

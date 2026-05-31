@@ -1,4 +1,4 @@
-export type RepairReportStatus = 'pending' | 'approved' | 'rejected';
+export type RepairReportStatus = 'pending' | 'approved' | 'rejected' | 'completed';
 export type RepairProposal = 'SuaChua' | 'ThayMoi' | 'ThanhLy';
 
 export interface RepairApproval {
@@ -25,5 +25,10 @@ export interface RepairReport {
   createdAt: string;
   // joined
   technicianName: string | null;
+  assetId: number | null;
+  assetCode: string | null;
+  assetName: string | null;
+  roomName: string | null;
+  building: string | null;
   approvals?: RepairApproval[]; // when viewing details
 }

@@ -48,23 +48,23 @@ const DataTableRow: React.FC<{
   onDelete: (row: TableRowData) => void;
   onView:   (row: TableRowData) => void;
 }> = ({ row, onDelete, onView }) => (
-  <tr className={`border-b border-[#e1e3e4] last:border-0 cursor-pointer transition-colors duration-100 ${row.attention ? 'bg-[#fff176]/10' : 'hover:bg-[#041627]/5'}`}>
-    <td className="px-3 py-2.5 text-sm font-medium text-[#002957] tabular-nums whitespace-nowrap">{row.assetCode}</td>
-    <td className="px-3 py-2.5 text-sm text-[#191c1d] max-w-[200px] truncate">{row.assetName}</td>
-    <td className="px-3 py-2.5 text-sm text-[#44474c] whitespace-nowrap">{row.category}</td>
+  <tr className={`border-b border-surface-variant last:border-0 cursor-pointer transition-colors duration-100 ${row.attention ? 'bg-[#fff176]/10' : 'hover:bg-primary/5'}`}>
+    <td className="px-3 py-2.5 text-sm font-medium text-tertiary-container tabular-nums whitespace-nowrap">{row.assetCode}</td>
+    <td className="px-3 py-2.5 text-sm text-[#191c1d] max-w-50 truncate">{row.assetName}</td>
+    <td className="px-3 py-2.5 text-sm text-on-surface-variant whitespace-nowrap">{row.category}</td>
     <td className="px-3 py-2.5 text-sm text-center whitespace-nowrap">
       <span className="font-semibold text-[#191c1d]">
         {row.quantity ?? 1}
       </span>
     </td>
     <td className="px-3 py-2.5 text-sm font-medium text-[#191c1d] tabular-nums whitespace-nowrap">{row.value}</td>
-    <td className="px-3 py-2.5 text-sm text-[#44474c] max-w-[150px] truncate">{row.specs}</td>
-    <td className="px-3 py-2.5 text-sm text-[#44474c] whitespace-nowrap">{row.location}</td>
+    <td className="px-3 py-2.5 text-sm text-on-surface-variant max-w-37.5 truncate">{row.specs}</td>
+    <td className="px-3 py-2.5 text-sm text-on-surface-variant whitespace-nowrap">{row.location}</td>
     <td className="px-3 py-2.5"><StatusChip status={row.status} /></td>
-    <td className="px-3 py-2.5 text-sm text-[#44474c] whitespace-nowrap">{row.assetType}</td>
+    <td className="px-3 py-2.5 text-sm text-on-surface-variant whitespace-nowrap">{row.assetType}</td>
     <td className="px-3 py-2.5">
       <button
-        className="text-[#041627] hover:text-[#26a69a] transition-colors p-1"
+        className="text-primary hover:text-status-active transition-colors p-1"
         title="Xem chi tiết"
         onClick={(e) => { e.stopPropagation(); onView(row); }}
       >
@@ -219,8 +219,8 @@ export const DataTable: React.FC<DataTableProps> = ({
     : filteredData.slice((activePage - 1) * rowsPerPage, activePage * rowsPerPage);
 
   const SortIcon: React.FC<{ column: string }> = ({ column }) => {
-    if (sortKey !== column) return <ChevronsUpDown size={12} className="text-[#c4c6cd]" />;
-    return sortDir === 'asc' ? <ChevronUp size={12} className="text-[#26a69a]" /> : <ChevronDown size={12} className="text-[#26a69a]" />;
+    if (sortKey !== column) return <ChevronsUpDown size={12} className="text-outline-variant" />;
+    return sortDir === 'asc' ? <ChevronUp size={12} className="text-status-active" /> : <ChevronDown size={12} className="text-status-active" />;
   };
 
   /* ── page buttons: show at most 7 pages with ellipsis ── */
@@ -237,16 +237,16 @@ export const DataTable: React.FC<DataTableProps> = ({
   }, [totalPages, activePage]);
 
   return (
-    <div className="bg-white rounded-lg border border-[#e1e3e4] overflow-hidden flex flex-col" style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.05)' }}>
+    <div className="bg-white rounded-lg border border-surface-variant overflow-hidden flex flex-col" style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.05)' }}>
       {/* ── Toolbar ── */}
-      <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-[#e1e3e4]">
-        <h2 className="text-[17px] font-bold text-[#041627] mr-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
+      <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-surface-variant">
+        <h2 className="text-[17px] font-bold text-primary mr-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
           {categoryName ? `Danh mục: ${categoryName}` : `Tìm thấy ${totalQuantityView} Thiết Bị`}
         </h2>
 
         {/* Search */}
-        <div className="relative flex items-center flex-1 min-w-[200px] max-w-xs">
-          <Search size={15} className="absolute left-3 text-[#74777d] pointer-events-none" />
+        <div className="relative flex items-center flex-1 min-w-50 max-w-xs">
+          <Search size={15} className="absolute left-3 text-outline pointer-events-none" />
           <input
             type="text"
             value={search}
@@ -256,13 +256,13 @@ export const DataTable: React.FC<DataTableProps> = ({
               onSearch?.(e.target.value);
             }}
             placeholder="Tìm kiếm..."
-            className="w-full pl-9 pr-3 py-1.5 text-sm border border-[#c4c6cd] rounded bg-[#f3f4f5] focus:bg-white focus:border-[#00796b] focus:ring-1 focus:ring-[#00796b] outline-none transition-all"
+            className="w-full pl-9 pr-3 py-1.5 text-sm border border-outline-variant rounded bg-surface-container-low focus:bg-white focus:border-tile-teal focus:ring-1 focus:ring-tile-teal outline-none transition-all"
           />
         </div>
 
         {/* Hiển thị */}
-        <div className="flex items-center gap-1.5 border border-[#c4c6cd] rounded px-2.5 py-1.5 bg-white">
-          <span className="text-sm text-[#44474c]">Hiển thị</span>
+        <div className="flex items-center gap-1.5 border border-outline-variant rounded px-2.5 py-1.5 bg-white">
+          <span className="text-sm text-on-surface-variant">Hiển thị</span>
           <select
             value={rowsPerPage}
             onChange={(e) => handleLimitChange(Number(e.target.value))}
@@ -270,16 +270,16 @@ export const DataTable: React.FC<DataTableProps> = ({
           >
             {LIMIT_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
-          <span className="text-sm text-[#44474c]">hàng</span>
+          <span className="text-sm text-on-surface-variant">hàng</span>
         </div>
 
         {/* Trạng thái */}
         <div className="flex items-center gap-1.5">
-          <Filter size={14} className="text-[#74777d]" />
+          <Filter size={14} className="text-outline" />
           <select
             value={filterStatus}
             onChange={(e) => handleStatusChange(e.target.value as StatusType | 'all')}
-            className="text-sm border border-[#c4c6cd] rounded px-2 py-1.5 bg-white text-[#191c1d] focus:border-[#00796b] outline-none cursor-pointer"
+            className="text-sm border border-outline-variant rounded px-2 py-1.5 bg-white text-[#191c1d] focus:border-tile-teal outline-none cursor-pointer"
           >
             {STATUS_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>{label}</option>
@@ -324,15 +324,15 @@ export const DataTable: React.FC<DataTableProps> = ({
           <tbody>
             {isLoading ? (
               Array.from({ length: 6 }).map((_, i) => (
-                <tr key={i} className="border-b border-[#e1e3e4] animate-pulse">
+                <tr key={i} className="border-b border-surface-variant animate-pulse">
                   {Array.from({ length: 13 }).map((__, j) => (
-                    <td key={j} className="px-3 py-3"><div className="h-3 bg-[#e1e3e4] rounded" /></td>
+                    <td key={j} className="px-3 py-3"><div className="h-3 bg-surface-variant rounded" /></td>
                   ))}
                 </tr>
               ))
             ) : pageData.length === 0 ? (
               <tr>
-                <td colSpan={13} className="px-5 py-12 text-center text-sm text-[#74777d]">
+                <td colSpan={13} className="px-5 py-12 text-center text-sm text-outline">
                   Không tìm thấy tài sản nào
                 </td>
               </tr>
@@ -346,25 +346,25 @@ export const DataTable: React.FC<DataTableProps> = ({
       </div>
 
       {/* ── Pagination ── */}
-      <div className="flex items-center justify-between px-5 py-3 border-t border-[#e1e3e4] bg-[#f8f9fa]">
-        <span className="text-xs text-[#74777d]">
+      <div className="flex items-center justify-between px-5 py-3 border-t border-surface-variant bg-[#f8f9fa]">
+        <span className="text-xs text-outline">
           {total === 0 ? 'Không có dữ liệu' : `Hiển thị ${Math.min((activePage - 1) * rowsPerPage + 1, total)}–${Math.min(activePage * rowsPerPage, total)} / ${total} mục`}
         </span>
         <div className="flex items-center gap-1">
           <button
             onClick={() => handlePageChange(Math.max(1, activePage - 1))}
             disabled={activePage === 1}
-            className="w-7 h-7 rounded flex items-center justify-center text-[#44474c] hover:bg-[#e1e3e4] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
+            className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
           >‹</button>
 
           {pageButtons.map((p, i) =>
             p === '…' ? (
-              <span key={`ellipsis-${i}`} className="w-7 h-7 flex items-center justify-center text-xs text-[#74777d]">…</span>
+              <span key={`ellipsis-${i}`} className="w-7 h-7 flex items-center justify-center text-xs text-outline">…</span>
             ) : (
               <button
                 key={p}
                 onClick={() => handlePageChange(p)}
-                className={`w-7 h-7 rounded text-xs flex items-center justify-center transition-colors ${p === activePage ? 'bg-[#00796b] text-white font-semibold' : 'text-[#44474c] hover:bg-[#e1e3e4]'}`}
+                className={`w-7 h-7 rounded text-xs flex items-center justify-center transition-colors ${p === activePage ? 'bg-tile-teal text-white font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'}`}
               >{p}</button>
             )
           )}
@@ -372,7 +372,7 @@ export const DataTable: React.FC<DataTableProps> = ({
           <button
             onClick={() => handlePageChange(Math.min(totalPages, activePage + 1))}
             disabled={activePage === totalPages}
-            className="w-7 h-7 rounded flex items-center justify-center text-[#44474c] hover:bg-[#e1e3e4] disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
+            className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-variant disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
           >›</button>
         </div>
       </div>

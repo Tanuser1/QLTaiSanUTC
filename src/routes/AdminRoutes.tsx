@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Route, Outlet, Navigate } from 'react-router-dom';
 import { AdminLayout } from '../components/layout/AdminLayout';
 import { DeviceCategoryProvider } from '../contexts/DeviceCategoryContext';
@@ -6,19 +6,19 @@ import { useAuthContext } from '../contexts/AuthContext';
 import type { UserRole } from '../types/auth.types';
 
 // ── Pages ──────────────────────────────────────────────────────────
-import DashboardPage                from '../pages/Dashboard/DashboardPage';
-import DeviceByCategoryPage         from '../pages/DeviceManagement/DeviceByCategoryPage';
-import AssetDetailPage              from '../pages/DeviceManagement/AssetDetailPage';
-import RoomListPage                 from '../pages/RoomManagement/RoomListPage';
-import RepairRoomPage               from '../pages/RoomManagement/RepairRoomPage';
-import DeviceRequestPage            from '../pages/RoomManagement/DeviceRequestPage';
-import SupplierManagementPage       from '../pages/TaskManagement/SupplierManagementPage';
-import UserManagementPage           from '../pages/TaskManagement/UserManagementPage';
-import DeviceCategoryManagementPage from '../pages/TaskManagement/DeviceCategoryManagementPage';
-import StatByDeviceTypePage         from '../pages/Reports/StatByDeviceTypePage';
-import StatByDepartmentPage         from '../pages/Reports/StatByDepartmentPage';
-import MaintenanceHistoryPage       from '../pages/Reports/MaintenanceHistoryPage';
-import LiquidatedDevicePage         from '../pages/Reports/LiquidatedDevicePage';
+const DashboardPage                = lazy(() => import('../pages/Dashboard/DashboardPage'));
+const DeviceByCategoryPage         = lazy(() => import('../pages/DeviceManagement/DeviceByCategoryPage'));
+const AssetDetailPage              = lazy(() => import('../pages/DeviceManagement/AssetDetailPage'));
+const RoomListPage                 = lazy(() => import('../pages/RoomManagement/RoomListPage'));
+const RepairRoomPage               = lazy(() => import('../pages/RoomManagement/RepairRoomPage'));
+const DeviceRequestPage            = lazy(() => import('../pages/RoomManagement/DeviceRequestPage'));
+const SupplierManagementPage       = lazy(() => import('../pages/TaskManagement/SupplierManagementPage'));
+const UserManagementPage           = lazy(() => import('../pages/TaskManagement/UserManagementPage'));
+const DeviceCategoryManagementPage = lazy(() => import('../pages/TaskManagement/DeviceCategoryManagementPage'));
+const StatByDeviceTypePage         = lazy(() => import('../pages/Reports/StatByDeviceTypePage'));
+const StatByDepartmentPage         = lazy(() => import('../pages/Reports/StatByDepartmentPage'));
+const MaintenanceHistoryPage       = lazy(() => import('../pages/Reports/MaintenanceHistoryPage'));
+const LiquidatedDevicePage         = lazy(() => import('../pages/Reports/LiquidatedDevicePage'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ProtectedLayout

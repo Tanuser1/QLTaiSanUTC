@@ -37,13 +37,19 @@ const STATUS_COLORS: Record<string, string> = {
 const DeviceRequestPage: React.FC = () => {
   const [requests, setRequests] = useState<SupportRequest[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  
+  const [filterStatus, setFilterStatus] = useState<string>('');
+
   // States for Assign Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<number | null>(null);
   const [technicians, setTechnicians] = useState<ApiUser[]>([]);
   const [selectedTechId, setSelectedTechId] = useState<string>('');
   const [isAssigning, setIsAssigning] = useState(false);
+
+  // States for Reject Modal
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
+  const [isRejecting, setIsRejecting] = useState(false);
 
   const fetchRequests = async () => {
     setIsLoading(true);
@@ -61,6 +67,7 @@ const DeviceRequestPage: React.FC = () => {
     fetchRequests();
   }, []);
 
+  // ── Assign Modal ────────────────────────────────────────────────────────────
   const openAssignModal = async (requestId: number) => {
     setSelectedRequestId(requestId);
     setIsModalOpen(true);
@@ -83,7 +90,6 @@ const DeviceRequestPage: React.FC = () => {
   const handleAssignSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRequestId || !selectedTechId) return;
-
     setIsAssigning(true);
     try {
       await yeucauService.assign(selectedRequestId, Number(selectedTechId));
@@ -96,26 +102,51 @@ const DeviceRequestPage: React.FC = () => {
     }
   };
 
-  const handleReject = async (id: number) => {
-    const reason = window.prompt('Nhập lý do từ chối:');
-    if (!reason) return;
+  // ── Reject Modal ────────────────────────────────────────────────────────────
+  const openRejectModal = (requestId: number) => {
+    setSelectedRequestId(requestId);
+    setIsRejectModalOpen(true);
+  };
 
+  const closeRejectModal = () => {
+    setIsRejectModalOpen(false);
+    setSelectedRequestId(null);
+    setRejectReason('');
+  };
+
+  const handleRejectSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedRequestId || !rejectReason.trim()) return;
+    setIsRejecting(true);
     try {
-      await yeucauService.reject(id, reason);
+      await yeucauService.reject(selectedRequestId, rejectReason);
       fetchRequests();
-    } catch {
-      alert('Lỗi khi từ chối yêu cầu');
+      closeRejectModal();
+    } catch (error: unknown) {
+      alert(getApiErrorMessage(error, 'Lỗi khi từ chối yêu cầu'));
+    } finally {
+      setIsRejecting(false);
     }
   };
 
+  // ── Table columns ───────────────────────────────────────────────────────────
   const columns: Column<SupportRequest>[] = [
     { header: 'Mã TB', accessor: 'assetCode' },
     { header: 'Tên thiết bị', accessor: 'assetName' },
     { header: 'Mô tả lỗi', accessor: 'description' },
     { header: 'Người báo', accessor: 'reporterName' },
     { header: 'Người xử lý', accessor: 'assignedName' },
-    { 
-      header: 'Trạng thái', 
+    {
+      header: 'Lý do / Ghi chú',
+      accessor: 'rejectionReason',
+      render: (item) => {
+        if (item.status === 'rejected') return <span className="text-red-600 text-xs">{item.rejectionReason || '-'}</span>;
+        if (item.status === 'completed' && item.closeReason) return <span className="text-gray-600 text-xs">{item.closeReason}</span>;
+        return <span className="text-gray-400 text-xs">-</span>;
+      }
+    },
+    {
+      header: 'Trạng thái',
       accessor: 'status',
       render: (item) => (
         <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[item.status] || 'bg-gray-100 text-gray-800'}`}>
@@ -130,14 +161,14 @@ const DeviceRequestPage: React.FC = () => {
         <div className="flex gap-2">
           {item.status === 'pending' && (
             <>
-              <button 
+              <button
                 onClick={() => openAssignModal(item.id)}
                 className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
               >
                 Phân công
               </button>
-              <button 
-                onClick={() => handleReject(item.id)}
+              <button
+                onClick={() => openRejectModal(item.id)}
                 className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 transition-colors"
               >
                 Từ chối
@@ -149,34 +180,55 @@ const DeviceRequestPage: React.FC = () => {
     }
   ];
 
+  const filteredRequests = filterStatus
+    ? requests.filter(r => r.status === filterStatus)
+    : requests;
+
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#191c1d]">Quản lý Yêu cầu hỗ trợ</h1>
-        <p className="text-sm text-[#74777d] mt-1">Quản lý và phân công các báo hỏng từ giáo viên cho Kỹ thuật viên</p>
+      {/* Header */}
+      <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[#191c1d]">Quản lý Yêu cầu hỗ trợ</h1>
+          <p className="text-sm text-outline mt-1">Quản lý và phân công các báo hỏng từ giáo viên cho Kỹ thuật viên</p>
+        </div>
+        {/* Status Filter */}
+        <select
+          className="px-4 py-2 border border-outline-variant rounded-lg text-sm bg-white focus:outline-none focus:border-status-active"
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+        >
+          <option value="">Tất cả trạng thái</option>
+          {Object.entries(STATUS_LABELS).map(([val, label]) => (
+            <option key={val} value={val}>{label}</option>
+          ))}
+        </select>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-[#e1e3e4] overflow-hidden">
+      {/* Table */}
+      <div className="bg-white rounded-xl shadow-sm border border-surface-variant overflow-hidden">
         <SimpleTable
           columns={columns}
-          data={requests}
+          data={filteredRequests}
           isLoading={isLoading}
+          headerClassName="bg-tile-teal border-b border-[#00695c]"
+          headerCellClassName="text-white uppercase"
         />
       </div>
 
-      {/* Modal Phân công */}
+      {/* ── Modal Phân công ── */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-xl shadow-lg w-full max-w-md mx-4 overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#e1e3e4] flex justify-between items-center bg-[#f8f9fa]">
+            <div className="px-5 py-4 border-b border-surface-variant flex justify-between items-center bg-[#f8f9fa]">
               <h3 className="font-bold text-[#191c1d] text-lg">Phân công Kỹ thuật viên</h3>
               <button onClick={closeAssignModal} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
             </div>
             <form onSubmit={handleAssignSubmit} className="p-5">
               <div className="mb-5">
                 <label className="block text-sm font-medium text-[#191c1d] mb-2">Chọn Kỹ thuật viên xử lý *</label>
-                <select 
-                  className="w-full px-3 py-2.5 border border-[#c4c6cd] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#26a69a]"
+                <select
+                  className="w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-status-active"
                   value={selectedTechId}
                   onChange={(e) => setSelectedTechId(e.target.value)}
                   required
@@ -190,19 +242,59 @@ const DeviceRequestPage: React.FC = () => {
                 </select>
               </div>
               <div className="flex justify-end gap-3">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={closeAssignModal}
-                  className="px-4 py-2 border border-[#c4c6cd] text-[#44474c] rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
                 >
                   Hủy
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={isAssigning || !selectedTechId}
-                  className="px-4 py-2 bg-[#26a69a] hover:bg-[#208c82] text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                  className="px-4 py-2 bg-status-active hover:bg-[#208c82] text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
                 >
                   {isAssigning ? 'Đang phân công...' : 'Xác nhận giao việc'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal Từ chối ── */}
+      {isRejectModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-md mx-4 overflow-hidden">
+            <div className="px-5 py-4 border-b border-surface-variant flex justify-between items-center bg-[#f8f9fa]">
+              <h3 className="font-bold text-[#191c1d] text-lg">Từ chối Yêu cầu hỗ trợ</h3>
+              <button onClick={closeRejectModal} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
+            </div>
+            <form onSubmit={handleRejectSubmit} className="p-5">
+              <div className="mb-5">
+                <label className="block text-sm font-medium text-[#191c1d] mb-2">Lý do từ chối *</label>
+                <textarea
+                  className="w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 min-h-[100px] resize-none"
+                  placeholder="Nhập lý do không tiếp nhận yêu cầu này..."
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={closeRejectModal}
+                  className="px-4 py-2 border border-outline-variant text-on-surface-variant rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={isRejecting || !rejectReason.trim()}
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                >
+                  {isRejecting ? 'Đang xử lý...' : 'Xác nhận từ chối'}
                 </button>
               </div>
             </form>

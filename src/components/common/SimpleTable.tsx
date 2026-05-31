@@ -10,22 +10,30 @@ export interface SimpleTableProps<T extends object> {
   columns: Column<T>[];
   data: T[];
   isLoading?: boolean;
+  headerClassName?: string;
+  headerCellClassName?: string;
 }
 
-export function SimpleTable<T extends object>({ columns, data, isLoading }: SimpleTableProps<T>) {
+export function SimpleTable<T extends object>({
+  columns,
+  data,
+  isLoading,
+  headerClassName = 'bg-[#f8f9fa] border-b border-surface-variant',
+  headerCellClassName = 'text-on-surface-variant',
+}: SimpleTableProps<T>) {
   return (
     <div className="overflow-x-auto w-full">
-      <table className="w-full text-left border-collapse min-w-[600px]">
-        <thead className="bg-[#f8f9fa] border-b border-[#e1e3e4]">
+      <table className="w-full text-left border-collapse min-w-150">
+        <thead className={headerClassName}>
           <tr>
             {columns.map((col, idx) => (
-              <th key={idx} className="px-4 py-3 text-[13px] font-semibold text-[#44474c] tracking-wide whitespace-nowrap">
+              <th key={idx} className={`px-4 py-3 text-[13px] font-semibold tracking-wide whitespace-nowrap ${headerCellClassName}`}>
                 {col.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#e1e3e4]">
+        <tbody className="divide-y divide-surface-variant">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, i) => (
               <tr key={i} className="animate-pulse">
@@ -36,7 +44,7 @@ export function SimpleTable<T extends object>({ columns, data, isLoading }: Simp
             ))
           ) : data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-12 text-center text-[#74777d] text-sm">
+              <td colSpan={columns.length} className="px-4 py-12 text-center text-outline text-sm">
                 Chưa có dữ liệu
               </td>
             </tr>

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Route, Navigate } from 'react-router-dom';
-import BGHDashboard from '../pages/BGH/BGHDashboard';
+
+const BGHDashboard = lazy(() => import('../pages/BGH/BGHDashboard'));
 
 export const bghRouteElements = (
   <React.Fragment>

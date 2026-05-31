@@ -200,7 +200,7 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
         }
 
         const [[bb]] = await db.query(
-            `SELECT MaBienBan, TrangThai, MaYeuCau, MaKTV
+            `SELECT MaBienBan, TrangThai, MaYeuCau, MaKTV, ChiPhiUocTinh
              FROM BienBanSuaChua
              WHERE MaBienBan = ?`,
             [id]
@@ -208,6 +208,16 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
         if (!bb) return res.status(404).json({ success: false, message: 'Không tìm thấy biên bản' });
         if (bb.TrangThai !== 1) {
             return res.status(409).json({ success: false, message: 'Biên bản này đã được xử lý rồi' });
+        }
+
+        // Kiểm tra hạn mức phê duyệt của Admin (<= 500,000 VND)
+        if (VaiTro === 'Admin') {
+            if (bb.ChiPhiUocTinh > 500000) {
+                return res.status(403).json({ success: false, message: 'Kinh phí ước tính trên 500.000đ. Vui lòng chuyển lên Ban Giám Hiệu phê duyệt.' });
+            }
+            if (QuyetDinh === 'DongY' && KinhPhiDuyet > 500000) {
+                return res.status(403).json({ success: false, message: 'Admin chỉ được phép duyệt kinh phí tối đa 500.000đ.' });
+            }
         }
 
         // Ghi phê duyệt
@@ -220,9 +230,12 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
         const newBBStatus = QuyetDinh === 'DongY' ? 2 : 3;
         await db.query(`UPDATE BienBanSuaChua SET TrangThai = ? WHERE MaBienBan = ?`, [newBBStatus, id]);
 
-        // Cập nhật YC → TrangThai 5 (đã duyệt, đang xử lý)
+        // Cập nhật YC → TrangThai 5 (đã duyệt, đang xử lý) hoặc revert về 3 (đang kiểm tra)
         if (QuyetDinh === 'DongY') {
             await db.query(`UPDATE YeuCauHoTro SET TrangThai = 5 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
+        } else {
+            // Khi từ chối → KTV được phép sửa lại biên bản
+            await db.query(`UPDATE YeuCauHoTro SET TrangThai = 3 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
         }
 
         // Thông báo cho KTV
@@ -248,6 +261,65 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
     }
 });
 
+// ─── PUT /api/bienban/:id/sua-lai ───────────────────────────────────────────
+/**
+ * KTV sửa lại biên bản đã bị từ chối và nộp lại để chờ duyệt
+ * Body: { ChiTietHong, DeXuat, ChiPhiUocTinh, GhiChu? }
+ */
+router.put('/:id/sua-lai', checkRole('KyThuat'), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { ChiTietHong, DeXuat, ChiPhiUocTinh, GhiChu } = req.body;
+        const { MaNguoiDung } = req.user;
+
+        if (!ChiTietHong) {
+            return res.status(400).json({ success: false, message: 'ChiTietHong là bắt buộc' });
+        }
+
+        const [[bb]] = await db.query(
+            `SELECT MaBienBan, MaKTV, MaYeuCau, TrangThai FROM BienBanSuaChua WHERE MaBienBan = ?`, [id]
+        );
+        if (!bb) return res.status(404).json({ success: false, message: 'Không tìm thấy biên bản' });
+        if (bb.MaKTV !== MaNguoiDung) {
+            return res.status(403).json({ success: false, message: 'Biên bản này không phải do bạn lập' });
+        }
+        if (bb.TrangThai !== 3) {
+            return res.status(409).json({ success: false, message: 'Chỉ có thể sửa lại biên bản bị từ chối (TrangThai=3)' });
+        }
+
+        // Cập nhật nội dung biên bản và reset về chờ duyệt
+        await db.query(
+            `UPDATE BienBanSuaChua
+             SET ChiTietHong = ?, DeXuat = ?, ChiPhiUocTinh = ?, GhiChu = ?, TrangThai = 1
+             WHERE MaBienBan = ?`,
+            [ChiTietHong, DeXuat || 'SuaChua', ChiPhiUocTinh ?? 0, GhiChu || null, id]
+        );
+
+        // Đưa Yêu cầu về trạng thái 4 (chờ duyệt biên bản)
+        await db.query(`UPDATE YeuCauHoTro SET TrangThai = 4 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
+
+        // Thông báo cho Admin + BGH biết có biên bản cần duyệt lại
+        await db.query(
+            `INSERT INTO ThongBao (LoaiSuKien, MaDoiTuong, NguoiNhan, NoiDung)
+             SELECT 'BIENBAN_MOI', ?, MaNguoiDung,
+                    CONCAT('Biên bản #', ?, ' đã được KTV chỉnh sửa và nộp lại để duyệt')
+             FROM NguoiDung
+             WHERE VaiTro IN ('Admin','BGH') AND IsDeleted = 0`,
+            [id, id]
+        );
+
+        const [[updated]] = await db.query(`${BASE_SELECT} WHERE bb.MaBienBan = ?`, [id]);
+        res.json({
+            success: true,
+            message: 'Đã cập nhật và nộp lại biên bản thành công',
+            data: mapRepairReport(updated),
+        });
+    } catch (error) {
+        console.error('[BIENBAN SUA LAI]', error);
+        res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
+    }
+});
+
 // ─── PUT /api/bienban/:id/hoan-thanh ─────────────────────────────────────────
 /**
  * KTV đánh dấu hoàn thành sửa chữa — ghi vào LichSuSuaChua
@@ -260,7 +332,7 @@ router.put('/:id/hoan-thanh', checkRole('KyThuat', 'Admin'), async (req, res) =>
         const { MaNguoiDung, VaiTro } = req.user;
 
         const [[bb]] = await db.query(
-            `SELECT bb.MaBienBan, bb.MaKTV, bb.MaYeuCau, yc.MaTaiSan
+            `SELECT bb.MaBienBan, bb.MaKTV, bb.MaYeuCau, bb.TrangThai, yc.MaTaiSan
              FROM BienBanSuaChua bb
              LEFT JOIN YeuCauHoTro yc ON yc.MaYeuCau = bb.MaYeuCau
              WHERE bb.MaBienBan = ?`, [id]
@@ -268,6 +340,10 @@ router.put('/:id/hoan-thanh', checkRole('KyThuat', 'Admin'), async (req, res) =>
         if (!bb) return res.status(404).json({ success: false, message: 'Không tìm thấy biên bản' });
         if (VaiTro === 'KyThuat' && bb.MaKTV !== MaNguoiDung) {
             return res.status(403).json({ success: false, message: 'Biên bản này không phải do bạn lập' });
+        }
+        // Chặn gọi trùng: nếu đã hoàn thành rồi thì không làm gì thêm
+        if (bb.TrangThai === 4) {
+            return res.status(409).json({ success: false, message: 'Biên bản này đã được báo hoàn thành trước đó' });
         }
 
         // Ghi lịch sử sửa chữa
@@ -277,10 +353,12 @@ router.put('/:id/hoan-thanh', checkRole('KyThuat', 'Admin'), async (req, res) =>
             [bb.MaTaiSan, bb.MaYeuCau, id, ChiPhi, MoTa || null, MaNguoiDung, KetQua]
         );
 
-        // Cập nhật trạng thái tài sản và YC
+        // Cập nhật trạng thái tài sản, Yêu cầu và Biên bản
         const newAssetStatus = KetQua === 1 ? 1 : (KetQua === 3 ? 5 : 3);
         await db.query(`UPDATE TaiSan SET TrangThai = ? WHERE MaTaiSan = ?`, [newAssetStatus, bb.MaTaiSan]);
         await db.query(`UPDATE YeuCauHoTro SET TrangThai = 6 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
+        // ✅ Đánh dấu Biên bản đã hoàn thành (TrangThai = 4) để tránh nhấn nút trùng lặp
+        await db.query(`UPDATE BienBanSuaChua SET TrangThai = 4 WHERE MaBienBan = ?`, [id]);
 
         res.json({ success: true, message: 'Đã ghi nhận hoàn thành sửa chữa' });
     } catch (error) {

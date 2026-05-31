@@ -129,13 +129,13 @@ const StatByDepartmentPage: React.FC = () => {
             className="w-10 h-10 rounded-xl flex items-center justify-center"
             style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}
           >
-            <Building2 size={20} className="text-[#26a69a]" />
+            <Building2 size={20} className="text-status-active" />
           </div>
           <div>
             <h1 className="font-manrope font-bold text-xl text-[#191c1d]">
               Thống kê theo Khoa / Bộ môn
             </h1>
-            <p className="text-xs text-[#74777d]">
+            <p className="text-xs text-outline">
               {data
                 ? `${totals.assetCount.toLocaleString('vi-VN')} tài sản · ${fmtCurrency(totals.totalValue)}`
                 : 'Chọn khoa để xem thống kê'}
@@ -149,19 +149,19 @@ const StatByDepartmentPage: React.FC = () => {
             <select
               value={selectedId}
               onChange={e => setSelectedId(e.target.value)}
-              className="pl-3 pr-8 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] outline-none appearance-none cursor-pointer"
+              className="pl-3 pr-8 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active outline-none appearance-none cursor-pointer"
             >
               <option value="">Tất cả khoa</option>
               {depts.map(d => (
                 <option key={d.id} value={String(d.id)}>{d.name}</option>
               ))}
             </select>
-            <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+            <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           </div>
 
           <button
             onClick={fetchData}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-[#44474c] border border-[#c4c6cd] hover:bg-[#f3f4f5] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors"
           >
             <RefreshCw size={14} />
             Làm mới
@@ -185,20 +185,20 @@ const StatByDepartmentPage: React.FC = () => {
         style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}
       >
         {/* Toolbar */}
-        <div className="px-5 py-3.5 border-b border-[#f3f4f5] flex items-center gap-2">
+        <div className="px-5 py-3.5 border-b border-surface-container-low flex items-center gap-2">
           <span className="text-sm font-semibold text-[#191c1d]">
             {selectedDept ? `Khoa ${selectedDept.name}` : 'Tất cả khoa'}
           </span>
-          <span className="text-xs text-[#74777d] ml-auto">{rows.length} phòng</span>
+          <span className="text-xs text-outline ml-auto">{rows.length} phòng</span>
         </div>
 
         {/* Content */}
         {loading ? (
           <div className="flex flex-col gap-0">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="grid grid-cols-6 gap-4 px-5 py-3 border-b border-[#f3f4f5] animate-pulse">
+              <div key={i} className="grid grid-cols-6 gap-4 px-5 py-3 border-b border-surface-container-low animate-pulse">
                 {Array.from({ length: 6 }).map((__, j) => (
-                  <div key={j} className="h-3 bg-[#e1e3e4] rounded" />
+                  <div key={j} className="h-3 bg-surface-variant rounded" />
                 ))}
               </div>
             ))}
@@ -206,7 +206,7 @@ const StatByDepartmentPage: React.FC = () => {
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <AlertTriangle size={32} className="text-red-400" />
-            <p className="text-sm text-[#74777d]">{error}</p>
+            <p className="text-sm text-outline">{error}</p>
             <button
               onClick={fetchData}
               className="px-4 py-2 text-sm font-semibold text-white rounded-lg"
@@ -232,7 +232,7 @@ const StatByDepartmentPage: React.FC = () => {
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={selectedId ? 5 : 6} className="py-16 text-center text-sm text-[#74777d]">
+                    <td colSpan={selectedId ? 5 : 6} className="py-16 text-center text-sm text-outline">
                       Không có dữ liệu
                     </td>
                   </tr>
@@ -247,25 +247,25 @@ const StatByDepartmentPage: React.FC = () => {
                         <tr>
                           <td
                             colSpan={6}
-                            className="px-4 py-2 text-xs font-bold text-[#26a69a] uppercase tracking-wide"
+                            className="px-4 py-2 text-xs font-bold text-status-active uppercase tracking-wide"
                             style={{ backgroundColor: 'rgba(38,166,154,0.04)', borderTop: '1px solid rgba(38,166,154,0.15)', borderBottom: '1px solid rgba(38,166,154,0.15)' }}
                           >
                             {r.khoaName}
                           </td>
                         </tr>
                       )}
-                      <tr className="border-b border-[#f3f4f5] hover:bg-[#fafafa] transition-colors">
+                      <tr className="border-b border-surface-container-low hover:bg-[#fafafa] transition-colors">
                         {!selectedId && (
-                          <td className="px-4 py-3 text-sm text-[#44474c]">{r.khoaName}</td>
+                          <td className="px-4 py-3 text-sm text-on-surface-variant">{r.khoaName}</td>
                         )}
-                        <td className="px-4 py-3 text-sm text-[#44474c] whitespace-nowrap">{r.building}</td>
+                        <td className="px-4 py-3 text-sm text-on-surface-variant whitespace-nowrap">{r.building}</td>
                         <td className="px-4 py-3 font-medium text-[#191c1d] whitespace-nowrap">{r.roomName}</td>
-                        <td className="px-4 py-3 text-sm text-[#44474c]">
+                        <td className="px-4 py-3 text-sm text-on-surface-variant">
                           {r.roomType ? (
-                            <span className="px-2 py-0.5 rounded-full text-xs bg-[#f3f4f5] text-[#44474c]">
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-surface-container-low text-on-surface-variant">
                               {roomTypeLabel(r.roomType)}
                             </span>
-                          ) : <span className="text-[#c4c6cd]">—</span>}
+                          ) : <span className="text-outline-variant">—</span>}
                         </td>
                         <td className="px-4 py-3 text-center font-bold text-[#191c1d]">{r.assetCount}</td>
                         <td className="px-4 py-3 text-right text-sm font-medium text-[#191c1d]">
@@ -280,11 +280,11 @@ const StatByDepartmentPage: React.FC = () => {
               {rows.length > 0 && (
                 <tfoot>
                   <tr
-                    className="text-sm font-bold text-[#191c1d] border-t-2 border-[#c4c6cd]"
+                    className="text-sm font-bold text-[#191c1d] border-t-2 border-outline-variant"
                     style={{ backgroundColor: 'rgba(38,166,154,0.05)' }}
                   >
                     <td
-                      className="px-4 py-3 text-xs text-[#74777d]"
+                      className="px-4 py-3 text-xs text-outline"
                       colSpan={selectedId ? 3 : 4}
                     >
                       Tổng cộng

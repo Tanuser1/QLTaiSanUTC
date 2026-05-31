@@ -102,12 +102,12 @@ const LiquidatedDevicePage: React.FC = () => {
             <h1 className="text-xl font-bold text-[#191c1d]" style={{ fontFamily: 'Manrope, sans-serif' }}>
               Thiết bị thanh lý
             </h1>
-            <p className="text-sm text-[#74777d]">Lịch sử bán / thanh lý tài sản hỏng, lỗi thời</p>
+            <p className="text-sm text-outline">Lịch sử bán / thanh lý tài sản hỏng, lỗi thời</p>
           </div>
         </div>
         <button
           onClick={() => fetchData()}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-[#c4c6cd] text-[#44474c] bg-white hover:bg-[#f3f4f5] transition-colors"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-white hover:bg-surface-container-low transition-colors"
         >
           <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> Làm mới
         </button>
@@ -119,13 +119,13 @@ const LiquidatedDevicePage: React.FC = () => {
           { label: 'Tổng lượt thanh lý', value: summary.total.toString(), Icon: PackageX,    color: '#b71c1c', bg: '#ffebee' },
           { label: 'Tổng tiền thu về',   value: fmtMoney(summary.tongGiaThanhLy), Icon: TrendingDown, color: '#1b8a80', bg: '#e0f2f1' },
         ].map(({ label, value, Icon, color, bg }) => (
-          <div key={label} className="bg-white rounded-xl border border-[#e1e3e4] px-5 py-4 flex items-center gap-4"
+          <div key={label} className="bg-white rounded-xl border border-surface-variant px-5 py-4 flex items-center gap-4"
             style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: bg }}>
               <Icon size={20} style={{ color }} />
             </div>
             <div>
-              <p className="text-xs text-[#74777d]">{label}</p>
+              <p className="text-xs text-outline">{label}</p>
               <p className="text-lg font-bold text-[#191c1d]" style={{ fontFamily: 'Manrope, sans-serif' }}>{value}</p>
             </div>
           </div>
@@ -134,28 +134,28 @@ const LiquidatedDevicePage: React.FC = () => {
 
       {/* ── Filters ── */}
       <form onSubmit={handleSearch}
-        className="bg-white rounded-xl border border-[#e1e3e4] px-5 py-4 flex flex-wrap gap-3 items-end"
+        className="bg-white rounded-xl border border-surface-variant px-5 py-4 flex flex-wrap gap-3 items-end"
         style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
         {/* Keyword */}
-        <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
-          <label className="text-xs font-semibold text-[#44474c]">Tìm kiếm</label>
+        <div className="flex flex-col gap-1 flex-1 min-w-50">
+          <label className="text-xs font-semibold text-on-surface-variant">Tìm kiếm</label>
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
             <input
               value={keyword}
               onChange={e => setKeyword(e.target.value)}
               placeholder="Tên thiết bị, mã quản lý..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#b71c1c] focus:ring-1 focus:ring-[#b71c1c] outline-none"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#b71c1c] focus:ring-1 focus:ring-[#b71c1c] outline-none"
             />
           </div>
         </div>
         {/* Status */}
-        <div className="flex flex-col gap-1 min-w-[150px]">
-          <label className="text-xs font-semibold text-[#44474c]">Trạng thái</label>
+        <div className="flex flex-col gap-1 min-w-37.5">
+          <label className="text-xs font-semibold text-on-surface-variant">Trạng thái</label>
           <select
             value={statusF}
             onChange={e => { setStatusF(e.target.value); setPage(1); }}
-            className="px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#b71c1c] outline-none"
+            className="px-3 py-2 text-sm border border-outline-variant rounded-lg bg-white focus:border-[#b71c1c] outline-none"
           >
             <option value="all">Tất cả lịch sử</option>
             <option value="2">Đã thanh lý</option>
@@ -163,15 +163,15 @@ const LiquidatedDevicePage: React.FC = () => {
           </select>
         </div>
         {/* Date range */}
-        <div className="flex flex-col gap-1 min-w-[130px]">
-          <label className="text-xs font-semibold text-[#44474c]">Từ ngày</label>
+        <div className="flex flex-col gap-1 min-w-32.5">
+          <label className="text-xs font-semibold text-on-surface-variant">Từ ngày</label>
           <input type="date" value={from} onChange={e => setFrom(e.target.value)}
-            className="px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#b71c1c] outline-none" />
+            className="px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#b71c1c] outline-none" />
         </div>
-        <div className="flex flex-col gap-1 min-w-[130px]">
-          <label className="text-xs font-semibold text-[#44474c]">Đến ngày</label>
+        <div className="flex flex-col gap-1 min-w-32.5">
+          <label className="text-xs font-semibold text-on-surface-variant">Đến ngày</label>
           <input type="date" value={to} onChange={e => setTo(e.target.value)}
-            className="px-3 py-2 text-sm border border-[#c4c6cd] rounded-lg focus:border-[#b71c1c] outline-none" />
+            className="px-3 py-2 text-sm border border-outline-variant rounded-lg focus:border-[#b71c1c] outline-none" />
         </div>
         <button type="submit"
           className="px-5 py-2 text-sm font-semibold rounded-lg text-white transition-colors"
@@ -181,7 +181,7 @@ const LiquidatedDevicePage: React.FC = () => {
       </form>
 
       {/* ── Table ── */}
-      <div className="bg-white rounded-xl border border-[#e1e3e4] overflow-hidden"
+      <div className="bg-white rounded-xl border border-surface-variant overflow-hidden"
         style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
         <div className="px-5 py-3 border-b border-[#f0f2f5] flex items-center gap-2"
           style={{ backgroundColor: '#fafbff' }}>
@@ -189,7 +189,7 @@ const LiquidatedDevicePage: React.FC = () => {
           <span className="text-xs font-bold uppercase tracking-wider" style={{ color: '#b71c1c' }}>
             Danh sách thiết bị thanh lý
           </span>
-          <span className="ml-auto text-xs text-[#74777d]">{total} bản ghi</span>
+          <span className="ml-auto text-xs text-outline">{total} bản ghi</span>
         </div>
 
         {error && (
@@ -199,20 +199,20 @@ const LiquidatedDevicePage: React.FC = () => {
         {isLoading ? (
           <div className="p-12 flex flex-col items-center gap-3">
             <RefreshCw size={24} className="animate-spin text-[#b71c1c]" />
-            <p className="text-sm text-[#74777d]">Đang tải dữ liệu...</p>
+            <p className="text-sm text-outline">Đang tải dữ liệu...</p>
           </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center">
-            <PackageX size={36} className="mx-auto mb-3 text-[#c4c6cd]" />
-            <p className="text-sm text-[#74777d]">Chưa có bản ghi thanh lý nào</p>
+            <PackageX size={36} className="mx-auto mb-3 text-outline-variant" />
+            <p className="text-sm text-outline">Chưa có bản ghi thanh lý nào</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm" style={{ minWidth: '900px' }}>
               <thead>
-                <tr className="border-b border-[#e1e3e4] bg-[#fafbff]">
+                <tr className="border-b border-surface-variant bg-[#fafbff]">
                   {['Thiết bị', 'Loại', 'Vị trí', 'Trạng thái', 'Ngày nhập kho', 'Ngày thanh lý', 'Giá bán', 'Người lập'].map(h => (
-                    <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#74777d]">{h}</th>
+                    <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-outline">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -223,13 +223,13 @@ const LiquidatedDevicePage: React.FC = () => {
                   return (
                     <tr key={item.id} className="border-b border-[#f5f5f5] last:border-0 hover:bg-[#fafbff] transition-colors">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#191c1d] truncate max-w-[180px]">{item.assetName}</p>
-                        <p className="text-[11px] font-mono text-[#74777d]">{item.assetCode}</p>
+                        <p className="font-semibold text-[#191c1d] truncate max-w-45">{item.assetName}</p>
+                        <p className="text-[11px] font-mono text-outline">{item.assetCode}</p>
                       </td>
-                      <td className="px-4 py-3 text-[#44474c] text-xs">{item.category}</td>
+                      <td className="px-4 py-3 text-on-surface-variant text-xs">{item.category}</td>
                       <td className="px-4 py-3">
-                        <p className="text-[#44474c] text-xs">{item.roomName}</p>
-                        <p className="text-[11px] text-[#74777d]">{item.building}</p>
+                        <p className="text-on-surface-variant text-xs">{item.roomName}</p>
+                        <p className="text-[11px] text-outline">{item.building}</p>
                       </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full"
@@ -238,12 +238,12 @@ const LiquidatedDevicePage: React.FC = () => {
                           {item.statusLabel}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[#44474c] text-xs whitespace-nowrap">{fmt(item.receivedDate)}</td>
-                      <td className="px-4 py-3 text-[#44474c] text-xs whitespace-nowrap">{fmt(item.liquidatedDate)}</td>
+                      <td className="px-4 py-3 text-on-surface-variant text-xs whitespace-nowrap">{fmt(item.receivedDate)}</td>
+                      <td className="px-4 py-3 text-on-surface-variant text-xs whitespace-nowrap">{fmt(item.liquidatedDate)}</td>
                       <td className="px-4 py-3 font-semibold text-[#1b8a80] whitespace-nowrap text-xs">
                         {item.salePrice > 0 ? fmtMoney(item.salePrice) : '—'}
                       </td>
-                      <td className="px-4 py-3 text-[#44474c] text-xs">{item.createdBy}</td>
+                      <td className="px-4 py-3 text-on-surface-variant text-xs">{item.createdBy}</td>
                     </tr>
                   );
                 })}
@@ -255,16 +255,16 @@ const LiquidatedDevicePage: React.FC = () => {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="px-5 py-3 border-t border-[#f0f2f5] flex items-center justify-between">
-            <span className="text-xs text-[#74777d]">
+            <span className="text-xs text-outline">
               Trang {page} / {totalPages} ({total} bản ghi)
             </span>
             <div className="flex gap-1">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                className="px-3 py-1.5 text-xs rounded border border-[#c4c6cd] disabled:opacity-40 hover:bg-[#f3f4f5] transition-colors">
+                className="px-3 py-1.5 text-xs rounded border border-outline-variant disabled:opacity-40 hover:bg-surface-container-low transition-colors">
                 ‹ Trước
               </button>
               <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="px-3 py-1.5 text-xs rounded border border-[#c4c6cd] disabled:opacity-40 hover:bg-[#f3f4f5] transition-colors">
+                className="px-3 py-1.5 text-xs rounded border border-outline-variant disabled:opacity-40 hover:bg-surface-container-low transition-colors">
                 Sau ›
               </button>
             </div>

@@ -25,5 +25,10 @@ export const bienbanService = {
   async complete(id: number | string, payload: { ChiPhi?: number; MoTa?: string; KetQua?: number }) {
     const { data } = await apiClient.put(`/bienban/${id}/hoan-thanh`, payload);
     return data;
+  },
+
+  async resubmit(id: number | string, payload: { ChiTietHong: string; DeXuat?: string; ChiPhiUocTinh?: number; GhiChu?: string }): Promise<RepairReport> {
+    const { data } = await apiClient.put(`/bienban/${id}/sua-lai`, payload);
+    return data.data;
   }
 };

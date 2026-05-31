@@ -13,6 +13,7 @@ export interface SupportRequest {
   assignedTo: number | null;
   processedAt: string | null;
   rejectionReason: string | null;
+  closeReason: string | null;
   createdAt: string;
   // joined
   assetCode: string | null;

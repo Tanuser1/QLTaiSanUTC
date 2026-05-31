@@ -32,11 +32,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading = false
 
       {/* Tên đăng nhập */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="login-username" className="text-xs font-semibold text-[#44474c] tracking-wide">
-          Tên đăng nhập <span className="text-[#ba1a1a]">*</span>
+        <label htmlFor="login-username" className="text-xs font-semibold text-on-surface-variant tracking-wide">
+          Tên đăng nhập <span className="text-error">*</span>
         </label>
         <div className="relative">
-          <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="login-username"
             type="text"
@@ -46,12 +46,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading = false
             placeholder="adminutc"
             className={`w-full pl-10 pr-4 py-3 text-sm rounded-lg border bg-white text-[#191c1d] placeholder:text-[#a0a3aa] outline-none transition-all
               ${errors.tenDangNhap
-                ? 'border-[#ba1a1a] focus:ring-1 focus:ring-[#ba1a1a]'
-                : 'border-[#c4c6cd] focus:border-[#1f305e] focus:ring-1 focus:ring-[#1f305e]'}`}
+                ? 'border-error focus:ring-1 focus:ring-error'
+                : 'border-outline-variant focus:border-[#1f305e] focus:ring-1 focus:ring-[#1f305e]'}`}
           />
         </div>
         {errors.tenDangNhap && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.tenDangNhap}
           </span>
         )}
@@ -59,11 +59,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading = false
 
       {/* Mật khẩu */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="login-password" className="text-xs font-semibold text-[#44474c] tracking-wide">
-          Mật khẩu <span className="text-[#ba1a1a]">*</span>
+        <label htmlFor="login-password" className="text-xs font-semibold text-on-surface-variant tracking-wide">
+          Mật khẩu <span className="text-error">*</span>
         </label>
         <div className="relative">
-          <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d] pointer-events-none" />
+          <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
           <input
             id="login-password"
             type={showPass ? 'text' : 'password'}
@@ -73,19 +73,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading = false
             placeholder="••••••••"
             className={`w-full pl-10 pr-10 py-3 text-sm rounded-lg border bg-white text-[#191c1d] placeholder:text-[#a0a3aa] outline-none transition-all
               ${errors.matKhau
-                ? 'border-[#ba1a1a] focus:ring-1 focus:ring-[#ba1a1a]'
-                : 'border-[#c4c6cd] focus:border-[#1f305e] focus:ring-1 focus:ring-[#1f305e]'}`}
+                ? 'border-error focus:ring-1 focus:ring-error'
+                : 'border-outline-variant focus:border-[#1f305e] focus:ring-1 focus:ring-[#1f305e]'}`}
           />
           <button
             type="button"
             onClick={() => setShowPass(!showPass)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#74777d] hover:text-[#191c1d] transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-[#191c1d] transition-colors"
           >
             {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
         {errors.matKhau && (
-          <span className="text-xs text-[#ba1a1a] flex items-center gap-1">
+          <span className="text-xs text-error flex items-center gap-1">
             <AlertCircle size={12} /> {errors.matKhau}
           </span>
         )}
@@ -94,8 +94,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, isLoading = false
       {/* Remember + Forgot */}
       <div className="flex items-center justify-between">
         <label className="flex items-center gap-2 cursor-pointer select-none">
-          <input type="checkbox" className="w-4 h-4 rounded border-[#c4c6cd] accent-[#1f305e]" />
-          <span className="text-sm font-medium text-[#44474c]">Ghi nhớ đăng nhập</span>
+          <input type="checkbox" className="w-4 h-4 rounded border-outline-variant accent-[#1f305e]" />
+          <span className="text-sm font-medium text-on-surface-variant">Ghi nhớ đăng nhập</span>
         </label>
         <a href="#" className="text-sm text-[#1f305e] hover:underline font-medium">Quên mật khẩu?</a>
       </div>

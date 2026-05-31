@@ -21,7 +21,8 @@ const BASE_SELECT = `
            ts.MaQuanLy, ts.TenTaiSan,
            p.TenPhong, p.TenToaNha, p.MaKhoa,
            nb.HoTen AS TenNguoiBao,
-           nx.HoTen AS TenNguoiXuLy
+           nx.HoTen AS TenNguoiXuLy,
+           (SELECT MoTa FROM LichSuSuaChua ls WHERE ls.MaYeuCau = yc.MaYeuCau AND ls.MaBienBan IS NULL LIMIT 1) AS LyDoDong
     FROM YeuCauHoTro yc
     LEFT JOIN TaiSan    ts ON ts.MaTaiSan    = yc.MaTaiSan
     LEFT JOIN Phong     p  ON p.MaPhong      = ts.MaPhong

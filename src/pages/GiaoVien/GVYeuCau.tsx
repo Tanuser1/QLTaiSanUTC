@@ -49,6 +49,11 @@ const GVYeuCau: React.FC = () => {
     { header: 'Tên thiết bị', accessor: 'assetName' },
     { header: 'Mô tả lỗi', accessor: 'description' },
     { header: 'Ngày gửi', accessor: 'createdAt', render: (item) => new Date(item.createdAt).toLocaleDateString('vi-VN') },
+    {
+      header: 'Ghi chú / Lý do từ chối',
+      accessor: 'rejectionReason',
+      render: (item) => item.status === 'rejected' ? (item.rejectionReason || '-') : '-'
+    },
     { 
       header: 'Trạng thái', 
       accessor: 'status',
@@ -65,16 +70,16 @@ const GVYeuCau: React.FC = () => {
       <div className="mb-6 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-[#191c1d]">Yêu cầu hỗ trợ của tôi</h1>
-          <p className="text-sm text-[#74777d] mt-1">Theo dõi trạng thái các báo hỏng đã gửi</p>
+          <p className="text-sm text-outline mt-1">Theo dõi trạng thái các báo hỏng đã gửi</p>
         </div>
         <Link 
           to="/giaovien/yeucau/tao-moi"
-          className="bg-[#26a69a] hover:bg-[#208c82] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="bg-status-active hover:bg-[#208c82] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           + Gửi báo hỏng mới
         </Link>
       </div>
-      <div className="bg-white rounded-xl shadow-sm border border-[#e1e3e4] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-surface-variant overflow-hidden">
         <SimpleTable
           columns={columns}
           data={requests}

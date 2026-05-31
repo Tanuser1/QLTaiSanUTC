@@ -99,10 +99,10 @@ const KTVDashboard: React.FC = () => {
               Nhận xử lý
             </button>
           )}
-          {['inspecting', 'assigned'].includes(item.status) && (
+          {item.status === 'inspecting' && (
             <button 
               onClick={() => navigate(`/ktv/yeucau/${item.id}/lap-bien-ban`)}
-              className="px-3 py-1 bg-[#26a69a] text-white text-xs rounded hover:bg-[#208c82]"
+              className="px-3 py-1 bg-status-active text-white text-xs rounded hover:bg-[#208c82]"
             >
               Lập biên bản
             </button>
@@ -124,9 +124,9 @@ const KTVDashboard: React.FC = () => {
     <div className="p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[#191c1d]">Yêu cầu chờ xử lý</h1>
-        <p className="text-sm text-[#74777d] mt-1">Các báo hỏng được Admin phân công cho bạn</p>
+        <p className="text-sm text-outline mt-1">Các báo hỏng được Admin phân công cho bạn</p>
       </div>
-      <div className="bg-white rounded-xl shadow-sm border border-[#e1e3e4] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-surface-variant overflow-hidden">
         <SimpleTable
           columns={columns}
           data={requests}
@@ -138,11 +138,11 @@ const KTVDashboard: React.FC = () => {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
             <h3 className="text-lg font-bold text-[#191c1d] mb-4">Đóng yêu cầu (Không có lỗi)</h3>
-            <p className="text-sm text-[#44474c] mb-4">
+            <p className="text-sm text-on-surface-variant mb-4">
               Bạn đang đóng yêu cầu báo hỏng mà không lập biên bản sửa chữa. Vui lòng ghi rõ lý do (ví dụ: máy tính bị lỏng dây nguồn, thiết bị hoạt động bình thường,...).
             </p>
             <textarea
-              className="w-full p-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 min-h-[100px] resize-none mb-4"
+              className="w-full p-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 min-h-25 resize-none mb-4"
               placeholder="Nhập lý do đóng yêu cầu..."
               value={closeReason}
               onChange={(e) => setCloseReason(e.target.value)}

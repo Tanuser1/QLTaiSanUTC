@@ -45,13 +45,13 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
   return (
     <form onSubmit={handleSubmit}>
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-[#e1e3e4]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-surface-variant">
         <div className="flex items-center gap-2.5">
           <div
             className="w-8 h-8 rounded-lg flex items-center justify-center"
             style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}
           >
-            <Package size={16} className="text-[#26a69a]" />
+            <Package size={16} className="text-status-active" />
           </div>
           <h2 className="font-manrope font-bold text-base text-[#191c1d]">
             {mode === 'create' ? 'Thêm tài sản mới' : 'Chỉnh sửa tài sản'}
@@ -60,7 +60,7 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#74777d] hover:bg-[#f3f4f5] transition-colors"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container-low transition-colors"
         >
           <X size={16} />
         </button>
@@ -71,32 +71,32 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
         <div className="grid grid-cols-2 gap-4">
           {/* Mã tài sản */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#44474c] tracking-wide">
-              Mã tài sản <span className="text-[#ba1a1a]">*</span>
+            <label className="text-xs font-semibold text-on-surface-variant tracking-wide">
+              Mã tài sản <span className="text-error">*</span>
             </label>
             <div className="relative">
-              <Tag size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+              <Tag size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
               <input
                 type="text"
                 value={formData.code}
                 onChange={(e) => handleChange('code', e.target.value)}
                 placeholder="VD: MB-010"
                 required
-                className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+                className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
               />
             </div>
           </div>
 
           {/* Danh mục */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#44474c] tracking-wide">
-              Danh mục <span className="text-[#ba1a1a]">*</span>
+            <label className="text-xs font-semibold text-on-surface-variant tracking-wide">
+              Danh mục <span className="text-error">*</span>
             </label>
             <select
               value={formData.category}
               onChange={(e) => handleChange('category', e.target.value)}
               required
-              className="w-full px-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+              className="w-full px-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
             >
               <option value="">Chọn danh mục</option>
               <option>Máy tính</option>
@@ -109,18 +109,18 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
 
         {/* Tên tài sản */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-[#44474c] tracking-wide">
-            Tên tài sản <span className="text-[#ba1a1a]">*</span>
+          <label className="text-xs font-semibold text-on-surface-variant tracking-wide">
+            Tên tài sản <span className="text-error">*</span>
           </label>
           <div className="relative">
-            <Package size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+            <Package size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
             <input
               type="text"
               value={formData.name}
               onChange={(e) => handleChange('name', e.target.value)}
               placeholder="VD: Máy tính Dell Latitude 5540"
               required
-              className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+              className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
             />
           </div>
         </div>
@@ -128,30 +128,30 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
         <div className="grid grid-cols-2 gap-4">
           {/* Vị trí */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#44474c] tracking-wide">Vị trí / Phòng</label>
+            <label className="text-xs font-semibold text-on-surface-variant tracking-wide">Vị trí / Phòng</label>
             <div className="relative">
-              <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+              <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
               <input
                 type="text"
                 value={formData.location}
                 onChange={(e) => handleChange('location', e.target.value)}
                 placeholder="VD: Phòng IT-01"
-                className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+                className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
               />
             </div>
           </div>
 
           {/* Người phụ trách */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#44474c] tracking-wide">Người phụ trách</label>
+            <label className="text-xs font-semibold text-on-surface-variant tracking-wide">Người phụ trách</label>
             <div className="relative">
-              <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+              <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
               <input
                 type="text"
                 value={formData.assignedTo}
                 onChange={(e) => handleChange('assignedTo', e.target.value)}
                 placeholder="VD: Nguyễn Văn A"
-                className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+                className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
               />
             </div>
           </div>
@@ -160,29 +160,29 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
         <div className="grid grid-cols-2 gap-4">
           {/* Giá trị */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#44474c] tracking-wide">Giá trị (VNĐ)</label>
+            <label className="text-xs font-semibold text-on-surface-variant tracking-wide">Giá trị (VNĐ)</label>
             <div className="relative">
-              <DollarSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+              <DollarSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
               <input
                 type="number"
                 value={formData.value}
                 onChange={(e) => handleChange('value', e.target.value)}
                 placeholder="0"
-                className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+                className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
               />
             </div>
           </div>
 
           {/* Ngày mua */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#44474c] tracking-wide">Ngày mua</label>
+            <label className="text-xs font-semibold text-on-surface-variant tracking-wide">Ngày mua</label>
             <div className="relative">
-              <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#74777d]" />
+              <CalendarDays size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
               <input
                 type="date"
                 value={formData.purchaseDate}
                 onChange={(e) => handleChange('purchaseDate', e.target.value)}
-                className="w-full pl-8 pr-3 py-2 text-sm border border-[#c4c6cd] rounded bg-white focus:border-[#26a69a] focus:ring-1 focus:ring-[#26a69a] outline-none"
+                className="w-full pl-8 pr-3 py-2 text-sm border border-outline-variant rounded bg-white focus:border-status-active focus:ring-1 focus:ring-status-active outline-none"
               />
             </div>
           </div>
@@ -190,7 +190,7 @@ export const DeviceForm: React.FC<DeviceFormProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#e1e3e4] bg-[#f8f9fa] rounded-b-xl">
+      <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-variant bg-[#f8f9fa] rounded-b-xl">
         <Button type="button" variant="secondary" size="sm" onClick={onCancel}>
           Huỷ
         </Button>

@@ -131,9 +131,9 @@ const StatByDeviceTypePage: React.FC = () => {
   if (loading) {
     return (
       <div className="flex-1 p-8 flex flex-col gap-5">
-        <div className="h-8 w-72 bg-[#f3f4f5] rounded animate-pulse" />
-        <div className="h-12 bg-[#f3f4f5] rounded-xl animate-pulse" />
-        <div className="h-96 bg-[#f3f4f5] rounded-xl animate-pulse" />
+        <div className="h-8 w-72 bg-surface-container-low rounded animate-pulse" />
+        <div className="h-12 bg-surface-container-low rounded-xl animate-pulse" />
+        <div className="h-96 bg-surface-container-low rounded-xl animate-pulse" />
       </div>
     );
   }
@@ -143,7 +143,7 @@ const StatByDeviceTypePage: React.FC = () => {
     return (
       <div className="flex-1 p-8 flex flex-col items-center justify-center gap-4">
         <AlertTriangle size={40} className="text-red-400" />
-        <p className="text-[#74777d]">{error ?? 'Không tải được dữ liệu'}</p>
+        <p className="text-outline">{error ?? 'Không tải được dữ liệu'}</p>
         <button
           onClick={fetchData}
           className="px-4 py-2 rounded-lg text-sm font-semibold text-white"
@@ -182,13 +182,13 @@ const StatByDeviceTypePage: React.FC = () => {
             className="w-10 h-10 rounded-xl flex items-center justify-center"
             style={{ backgroundColor: 'rgba(38,166,154,0.1)' }}
           >
-            <BarChart3 size={20} className="text-[#26a69a]" />
+            <BarChart3 size={20} className="text-status-active" />
           </div>
           <div>
             <h1 className="font-manrope font-bold text-xl text-[#191c1d]">
               Thống kê theo Loại thiết bị
             </h1>
-            <p className="text-xs text-[#74777d]">
+            <p className="text-xs text-outline">
               Tổng cộng {summary.total.toLocaleString('vi-VN')} thiết bị &nbsp;·&nbsp;
               Giá trị: {fmtCurrency(summary.totalValue)}
             </p>
@@ -198,7 +198,7 @@ const StatByDeviceTypePage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchData}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-[#44474c] border border-[#c4c6cd] hover:bg-[#f3f4f5] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors"
           >
             <RefreshCw size={14} />
             Làm mới
@@ -220,7 +220,7 @@ const StatByDeviceTypePage: React.FC = () => {
         style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.06)' }}
       >
         {/* Toolbar */}
-        <div className="px-5 py-3.5 border-b border-[#f3f4f5] flex items-center gap-3">
+        <div className="px-5 py-3.5 border-b border-surface-container-low flex items-center gap-3">
           <span className="text-sm font-semibold text-[#191c1d]">
             Chi tiết theo danh mục
           </span>
@@ -229,7 +229,7 @@ const StatByDeviceTypePage: React.FC = () => {
           <select
             value={filterGrp}
             onChange={e => setFilterGrp(e.target.value)}
-            className="ml-auto px-3 py-1.5 text-sm border border-[#c4c6cd] rounded-lg bg-white focus:border-[#26a69a] outline-none"
+            className="ml-auto px-3 py-1.5 text-sm border border-outline-variant rounded-lg bg-white focus:border-status-active outline-none"
           >
             <option value="">Tất cả nhóm</option>
             {groups.map(g => (
@@ -237,7 +237,7 @@ const StatByDeviceTypePage: React.FC = () => {
             ))}
           </select>
 
-          <span className="text-xs text-[#74777d] flex-shrink-0">
+          <span className="text-xs text-outline shrink-0">
             {visible.length} danh mục
           </span>
         </div>
@@ -262,7 +262,7 @@ const StatByDeviceTypePage: React.FC = () => {
             <tbody>
               {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-16 text-center text-sm text-[#74777d]">
+                  <td colSpan={10} className="py-16 text-center text-sm text-outline">
                     Không có dữ liệu
                   </td>
                 </tr>
@@ -272,10 +272,10 @@ const StatByDeviceTypePage: React.FC = () => {
                 return (
                   <tr
                     key={cat.id}
-                    className="border-b border-[#f3f4f5] hover:bg-[#fafafa] transition-colors"
+                    className="border-b border-surface-container-low hover:bg-[#fafafa] transition-colors"
                   >
                     {/* STT */}
-                    <td className="px-4 py-3 text-center text-xs text-[#74777d]">{i + 1}</td>
+                    <td className="px-4 py-3 text-center text-xs text-outline">{i + 1}</td>
 
                     {/* Danh mục */}
                     <td className="px-4 py-3">
@@ -316,21 +316,21 @@ const StatByDeviceTypePage: React.FC = () => {
                     <td className="px-4 py-3 text-center">
                       {cat.broken > 0
                         ? <span className="font-semibold text-[#b91c1c]">{cat.broken}</span>
-                        : <span className="text-[#c4c6cd]">—</span>}
+                        : <span className="text-outline-variant">—</span>}
                     </td>
 
                     {/* Đang sửa */}
                     <td className="px-4 py-3 text-center">
                       {cat.underRepair > 0
                         ? <span className="font-semibold text-[#c2410c]">{cat.underRepair}</span>
-                        : <span className="text-[#c4c6cd]">—</span>}
+                        : <span className="text-outline-variant">—</span>}
                     </td>
 
                     {/* Chờ TL */}
                     <td className="px-4 py-3 text-center">
                       {cat.pendingLiquidation > 0
                         ? <span className="font-semibold text-[#92400e]">{cat.pendingLiquidation}</span>
-                        : <span className="text-[#c4c6cd]">—</span>}
+                        : <span className="text-outline-variant">—</span>}
                     </td>
 
                     {/* Giá trị */}
@@ -346,10 +346,10 @@ const StatByDeviceTypePage: React.FC = () => {
             {visible.length > 0 && (
               <tfoot>
                 <tr
-                  className="text-sm font-bold text-[#191c1d] border-t-2 border-[#c4c6cd]"
+                  className="text-sm font-bold text-[#191c1d] border-t-2 border-outline-variant"
                   style={{ backgroundColor: 'rgba(38,166,154,0.05)' }}
                 >
-                  <td className="px-4 py-3 text-center text-xs text-[#74777d]" colSpan={3}>
+                  <td className="px-4 py-3 text-center text-xs text-outline" colSpan={3}>
                     Tổng cộng
                   </td>
                   <td className="px-4 py-3 text-center">{totals.total}</td>
@@ -367,7 +367,7 @@ const StatByDeviceTypePage: React.FC = () => {
                     {fmtCurrency(totals.totalValue)}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="text-xs text-[#74777d]">
+                    <span className="text-xs text-outline">
                       {pct(totals.active, totals.total)}
                     </span>
                   </td>

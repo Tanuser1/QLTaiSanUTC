@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Route } from 'react-router-dom';
-import GVDashboard from '../pages/GiaoVien/GVDashboard';
-import GVYeuCau from '../pages/GiaoVien/GVYeuCau';
-import GVGuiYeuCau from '../pages/GiaoVien/GVGuiYeuCau';
+
+const GVDashboard = lazy(() => import('../pages/GiaoVien/GVDashboard'));
+const GVYeuCau = lazy(() => import('../pages/GiaoVien/GVYeuCau'));
+const GVGuiYeuCau = lazy(() => import('../pages/GiaoVien/GVGuiYeuCau'));
 
 export const giaoVienRouteElements = (
   <React.Fragment>

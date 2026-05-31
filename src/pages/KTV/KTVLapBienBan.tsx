@@ -66,7 +66,7 @@ const KTVLapBienBan: React.FC = () => {
     <div className="p-6 max-w-3xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[#191c1d]">Lập biên bản kiểm tra</h1>
-        <p className="text-sm text-[#74777d] mt-1">Báo cáo tình trạng hư hỏng thiết bị và đề xuất kinh phí</p>
+        <p className="text-sm text-outline mt-1">Báo cáo tình trạng hư hỏng thiết bị và đề xuất kinh phí</p>
       </div>
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
@@ -74,11 +74,11 @@ const KTVLapBienBan: React.FC = () => {
         <p className="text-sm mt-1"><strong>Lỗi do người dùng báo:</strong> {request.description}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-[#e1e3e4] p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-surface-variant p-6 space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Chi tiết tình trạng hư hỏng *</label>
           <textarea 
-            className="w-full px-3 py-2 border rounded-lg focus:ring-[#26a69a]"
+            className="w-full px-3 py-2 border rounded-lg focus:ring-status-active"
             rows={3}
             value={formData.ChiTietHong}
             onChange={(e) => setFormData({ ...formData, ChiTietHong: e.target.value })}
@@ -90,7 +90,7 @@ const KTVLapBienBan: React.FC = () => {
           <div>
             <label className="block text-sm font-medium mb-1">Phương án đề xuất *</label>
             <select 
-              className="w-full px-3 py-2 border rounded-lg focus:ring-[#26a69a]"
+              className="w-full px-3 py-2 border rounded-lg focus:ring-status-active"
               value={formData.DeXuat}
               onChange={(e) => setFormData({ ...formData, DeXuat: e.target.value as RepairProposal })}
             >
@@ -103,7 +103,7 @@ const KTVLapBienBan: React.FC = () => {
             <label className="block text-sm font-medium mb-1">Chi phí ước tính (VNĐ)</label>
             <input 
               type="number"
-              className="w-full px-3 py-2 border rounded-lg focus:ring-[#26a69a]"
+              className="w-full px-3 py-2 border rounded-lg focus:ring-status-active"
               value={formData.ChiPhiUocTinh}
               onChange={(e) => setFormData({ ...formData, ChiPhiUocTinh: Number(e.target.value) })}
               min={0}
@@ -115,7 +115,7 @@ const KTVLapBienBan: React.FC = () => {
           <label className="block text-sm font-medium mb-1">Ghi chú thêm</label>
           <input 
             type="text"
-            className="w-full px-3 py-2 border rounded-lg focus:ring-[#26a69a]"
+            className="w-full px-3 py-2 border rounded-lg focus:ring-status-active"
             value={formData.GhiChu}
             onChange={(e) => setFormData({ ...formData, GhiChu: e.target.value })}
           />
@@ -123,7 +123,7 @@ const KTVLapBienBan: React.FC = () => {
 
         <div className="pt-4 flex justify-end gap-3 border-t mt-4">
           <button type="button" onClick={() => navigate('/ktv/dashboard')} className="px-4 py-2 border rounded-lg">Hủy</button>
-          <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-[#26a69a] text-white rounded-lg">
+          <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-status-active text-white rounded-lg">
             {isSubmitting ? 'Đang lưu...' : 'Lưu biên bản & Gửi duyệt'}
           </button>
         </div>
