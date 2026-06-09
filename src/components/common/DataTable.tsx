@@ -274,7 +274,7 @@ export const DataTable: React.FC<DataTableProps> = ({
         </div>
 
         {/* Trạng thái */}
-        <div className="flex items-center gap-1.5">
+        <div className="hidden">
           <Filter size={14} className="text-outline" />
           <select
             value={filterStatus}

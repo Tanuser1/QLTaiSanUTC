@@ -66,6 +66,7 @@ const STATIC_NAV: NavGroup[] = [
     children: [
       { label: 'Thống kê theo Loại', icon: PieChart, to: '/reports/by-type' },
       { label: 'Thống kê theo Khoa', icon: BarChart2, to: '/reports/by-department' },
+      { label: 'Thống kê theo phòng', icon: DoorOpen, to: '/reports/by-room' },
       { label: 'Lịch sử sửa chữa', icon: History, to: '/reports/maintenance' },
       { label: 'Thiết bị thanh lý', icon: Trash2, to: '/reports/disposal' },
     ],

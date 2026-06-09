@@ -299,6 +299,10 @@ function mapRepairReport(row) {
         createdAt:      row.NgayLap,
         // joined
         technicianName: row.TenKTV          ?? null,
+        assetCode:      row.MaQuanLy        ?? null,
+        assetName:      row.TenTaiSan       ?? null,
+        roomName:       row.TenPhong        ?? null,
+        building:       row.TenToaNha       ?? null,
     };
 }
 

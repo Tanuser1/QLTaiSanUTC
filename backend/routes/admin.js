@@ -291,6 +291,61 @@ router.get('/stats/by-department', async (req, res) => {
 });
 
 /**
+ * GET /api/admin/stats/by-room
+ * Thống kê thiết bị chi tiết trong 1 phòng
+ * Query: ?MaPhong=
+ */
+router.get('/stats/by-room', async (req, res) => {
+    try {
+        const { MaPhong } = req.query;
+        if (!MaPhong) return res.status(400).json({ success: false, message: 'Thiếu MaPhong' });
+
+        const [assets] = await db.query(
+            `SELECT ts.MaTaiSan, ts.MaQuanLy, ts.TenTaiSan, ts.Gia, ts.TrangThai, ts.NgayNhap,
+                    lt.TenLoai
+             FROM TaiSan ts
+             LEFT JOIN LoaiTaiSan lt ON lt.MaLoai = ts.MaLoai
+             WHERE ts.MaPhong = ? AND ts.IsDeleted = 0
+             ORDER BY lt.NhomLoai, ts.TenTaiSan`,
+            [MaPhong]
+        );
+
+        let total = 0;
+        let totalValue = 0;
+        let active = 0;
+        let broken = 0;
+
+        const assetRows = assets.map(a => {
+            total++;
+            totalValue += Number(a.Gia) || 0;
+            if (a.TrangThai === 1 || a.TrangThai === 2) active++;
+            if (a.TrangThai === 3 || a.TrangThai === 4) broken++;
+
+            return {
+                id: a.MaTaiSan,
+                assetCode: a.MaQuanLy,
+                assetName: a.TenTaiSan,
+                category: a.TenLoai || '—',
+                value: Number(a.Gia) || 0,
+                status: a.TrangThai,
+                issueYear: a.NgayNhap ? new Date(a.NgayNhap).getFullYear() : '—'
+            };
+        });
+
+        res.json({
+            success: true,
+            data: {
+                summary: { total, totalValue, active, broken },
+                assets: assetRows
+            }
+        });
+    } catch (error) {
+        console.error('[STATS BY ROOM]', error);
+        res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
+    }
+});
+
+/**
  * GET /api/admin/stats/repair-history
  * Query: ?from=YYYY-MM-DD&to=YYYY-MM-DD&MaKhoa=&MaKTV=&KetQua=&page=1&limit=20
  */

@@ -18,13 +18,13 @@ export function SimpleTable<T extends object>({
   columns,
   data,
   isLoading,
-  headerClassName = 'bg-[#f8f9fa] border-b border-surface-variant',
-  headerCellClassName = 'text-on-surface-variant',
+  headerClassName = 'border-b border-[#00695c]',
+  headerCellClassName = 'text-white uppercase',
 }: SimpleTableProps<T>) {
   return (
     <div className="overflow-x-auto w-full">
       <table className="w-full text-left border-collapse min-w-150">
-        <thead className={headerClassName}>
+        <thead className={headerClassName} style={{ backgroundColor: '#00796b' }}>
           <tr>
             {columns.map((col, idx) => (
               <th key={idx} className={`px-4 py-3 text-[13px] font-semibold tracking-wide whitespace-nowrap ${headerCellClassName}`}>

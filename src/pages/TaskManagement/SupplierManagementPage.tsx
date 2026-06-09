@@ -171,9 +171,9 @@ const SupplierModal: React.FC<{
           <button
             type="submit" form="ncc-form" disabled={saving}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg text-white transition-colors disabled:opacity-60"
-            style={{ backgroundColor: saving ? '#9fa8da' : '#1a237e' }}
+            style={{ backgroundColor: saving ? '#80cbc4' : '#26a69a' }}
           >
-            {saving ? 'Đang lưu...' : '💾 Lưu'}
+            {saving ? 'Đang lưu...' : 'Lưu'}
           </button>
         </div>
       </div>
@@ -275,7 +275,7 @@ const SupplierManagementPage: React.FC = () => {
           <button
             onClick={() => setModal({ open: true, mode: 'add' })}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg text-white transition-colors"
-            style={{ backgroundColor: '#1a237e' }}
+            style={{ backgroundColor: '#26a69a' }}
           >
             <Plus size={15} /> Thêm NCC
           </button>

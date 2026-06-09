@@ -230,7 +230,7 @@ function RoomModal({ room, depts, onClose, onSaved }: RoomModalProps) {
             className="px-5 py-2 text-sm font-semibold text-white rounded-lg flex items-center gap-2 transition-opacity"
             style={{ backgroundColor: '#26a69a', opacity: saving ? 0.7 : 1 }}
           >
-            {saving ? 'Đang lưu...' : '💾 Lưu'}
+            {saving ? 'Đang lưu...' : 'Lưu'}
           </button>
         </div>
       </form>

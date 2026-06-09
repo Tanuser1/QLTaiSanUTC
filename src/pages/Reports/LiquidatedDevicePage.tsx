@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Trash2, Search, RefreshCw, TrendingDown, PackageX, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { Trash2, Search, RefreshCw, TrendingDown, PackageX, CheckCircle2, Clock, XCircle, Download } from 'lucide-react';
 import api from '../../services/apiClient';
 
 /* ── Types ── */
@@ -89,6 +89,41 @@ const LiquidatedDevicePage: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => { e.preventDefault(); setPage(1); fetchData(); };
 
+  const handleExportCSV = () => {
+    if (items.length === 0) {
+      alert('Không có dữ liệu để xuất');
+      return;
+    }
+    const headers = ['Thiết bị', 'Mã quản lý', 'Loại', 'Vị trí', 'Trạng thái', 'Ngày nhập kho', 'Ngày thanh lý', 'Giá bán', 'Người lập'];
+    const rows = items.map(item => [
+      item.assetName,
+      item.assetCode,
+      item.category,
+      `${item.roomName} - ${item.building}`,
+      item.statusLabel,
+      fmt(item.receivedDate),
+      fmt(item.liquidatedDate),
+      item.salePrice,
+      item.createdBy
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    
+    // Thêm BOM để Excel đọc tiếng Việt UTF-8 không bị lỗi font
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Danh_sach_thanh_ly_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="p-8 flex flex-col gap-6" style={{ fontFamily: 'Inter, sans-serif' }}>
       {/* ── Header ── */}
@@ -105,12 +140,21 @@ const LiquidatedDevicePage: React.FC = () => {
             <p className="text-sm text-outline">Lịch sử bán / thanh lý tài sản hỏng, lỗi thời</p>
           </div>
         </div>
-        <button
-          onClick={() => fetchData()}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-white hover:bg-surface-container-low transition-colors"
-        >
-          <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> Làm mới
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => fetchData()}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-white hover:bg-surface-container-low transition-colors"
+          >
+            <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> Làm mới
+          </button>
+          <button
+            onClick={handleExportCSV}
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: '#26a69a' }}
+          >
+            <Download size={14} /> Xuất CSV
+          </button>
+        </div>
       </div>
 
       {/* ── Summary cards ── */}

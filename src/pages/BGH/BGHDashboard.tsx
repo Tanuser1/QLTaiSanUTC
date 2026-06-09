@@ -189,8 +189,8 @@ const BGHDashboard: React.FC = () => {
 
 
   const tableHead = (cols: string[]) => (
-    <thead className="bg-gray-50 border-b border-gray-200">
-      <tr>{cols.map(c => <th key={c} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{c}</th>)}</tr>
+    <thead className="border-b border-[#00695c]" style={{ backgroundColor: '#00796b' }}>
+      <tr>{cols.map(c => <th key={c} className="px-4 py-3 text-left text-[13px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">{c}</th>)}</tr>
     </thead>
   );
 

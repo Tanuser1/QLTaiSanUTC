@@ -88,53 +88,60 @@ const DeviceByCategoryPage: React.FC = () => {
     }
   }, [deletingRow, fetchData]);
 
-  /* ── Chi tiết asset (inline, thay thế table) ── */
-  if (viewingId) {
-    return (
-      <AssetDetailView
-        assetId={viewingId}
-        onBack={() => setViewingId(null)}
-      />
-    );
-  }
-
-  /* ── Danh sách ── */
+  /* ── Giao diện (Render song song để không mất state) ── */
   return (
-    <div className="flex-1 p-8 flex flex-col">
-      <DataTable
-        rows={rows}
-        isLoading={isLoading}
-        serverTotal={total}
-        serverTotalQuantity={totalQty}
-        page={page}
-        limit={limit}
-        onPageChange={setPage}
-        onLimitChange={handleLimitChange}
-        onSearch={handleSearch}
-        categoryName={catName}
-        onAddAsset={() => setShowAddModal(true)}
-        onViewRow={(row) => setViewingId(row.id)}
-        onDeleteRow={setDeletingRow}
-      />
+    <>
+      <div 
+        className="flex-1 flex-col" 
+        style={{ display: viewingId ? 'flex' : 'none' }}
+      >
+        {viewingId && (
+          <AssetDetailView
+            assetId={viewingId}
+            onBack={() => setViewingId(null)}
+          />
+        )}
+      </div>
 
-      <ConfirmModal
-        isOpen={!!deletingRow}
-        title="Xóa thiết bị"
-        message={`Bạn có chắc muốn xóa "${deletingRow?.assetName}" (${deletingRow?.assetCode})? Thao tác này không thể hoàn tác.`}
-        confirmLabel={isDeleting ? 'Đang xóa...' : 'Xóa'}
-        danger
-        onConfirm={handleDelete}
-        onCancel={() => setDeletingRow(null)}
-      />
-
-      {showAddModal && (
-        <AddDeviceModal
-          defaultCategoryId={loaiId ? Number(loaiId) : undefined}
-          onClose={() => setShowAddModal(false)}
-          onSaved={() => { setShowAddModal(false); fetchData(); }}
+      <div 
+        className="flex-1 p-8 flex-col"
+        style={{ display: viewingId ? 'none' : 'flex' }}
+      >
+        <DataTable
+          rows={rows}
+          isLoading={isLoading}
+          serverTotal={total}
+          serverTotalQuantity={totalQty}
+          page={page}
+          limit={limit}
+          onPageChange={setPage}
+          onLimitChange={handleLimitChange}
+          onSearch={handleSearch}
+          categoryName={catName}
+          onAddAsset={() => setShowAddModal(true)}
+          onViewRow={(row) => setViewingId(row.id)}
+          onDeleteRow={setDeletingRow}
         />
-      )}
-    </div>
+
+        <ConfirmModal
+          isOpen={!!deletingRow}
+          title="Xóa thiết bị"
+          message={`Bạn có chắc muốn xóa "${deletingRow?.assetName}" (${deletingRow?.assetCode})? Thao tác này không thể hoàn tác.`}
+          confirmLabel={isDeleting ? 'Đang xóa...' : 'Xóa'}
+          danger
+          onConfirm={handleDelete}
+          onCancel={() => setDeletingRow(null)}
+        />
+
+        {showAddModal && (
+          <AddDeviceModal
+            defaultCategoryId={loaiId ? Number(loaiId) : undefined}
+            onClose={() => setShowAddModal(false)}
+            onSaved={() => { setShowAddModal(false); fetchData(); }}
+          />
+        )}
+      </div>
+    </>
   );
 };
 

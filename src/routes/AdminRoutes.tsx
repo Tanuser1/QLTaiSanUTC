@@ -19,6 +19,7 @@ const StatByDeviceTypePage         = lazy(() => import('../pages/Reports/StatByD
 const StatByDepartmentPage         = lazy(() => import('../pages/Reports/StatByDepartmentPage'));
 const MaintenanceHistoryPage       = lazy(() => import('../pages/Reports/MaintenanceHistoryPage'));
 const LiquidatedDevicePage         = lazy(() => import('../pages/Reports/LiquidatedDevicePage'));
+const StatByRoomPage               = lazy(() => import('../pages/Reports/StatByRoomPage'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ProtectedLayout
@@ -74,6 +75,7 @@ export const adminRouteElements = (
     {/* Báo cáo */}
     <Route path="/reports/by-type"       element={<StatByDeviceTypePage />} />
     <Route path="/reports/by-department" element={<StatByDepartmentPage />} />
+    <Route path="/reports/by-room"       element={<StatByRoomPage />} />
     <Route path="/reports/maintenance"   element={<MaintenanceHistoryPage />} />
     <Route path="/reports/disposal"      element={<LiquidatedDevicePage />} />
 

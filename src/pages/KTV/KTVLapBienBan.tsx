@@ -22,7 +22,7 @@ const KTVLapBienBan: React.FC = () => {
   const [formData, setFormData] = useState({
     ChiTietHong: '',
     DeXuat: 'SuaChua' as RepairProposal,
-    ChiPhiUocTinh: 0,
+    ChiPhiUocTinh: '' as string | number,
     GhiChu: '',
   });
 
@@ -49,7 +49,7 @@ const KTVLapBienBan: React.FC = () => {
         MaYeuCau: Number(id),
         ChiTietHong: formData.ChiTietHong,
         DeXuat: formData.DeXuat,
-        ChiPhiUocTinh: formData.ChiPhiUocTinh,
+        ChiPhiUocTinh: Number(formData.ChiPhiUocTinh) || 0,
         GhiChu: formData.GhiChu,
       });
       navigate('/ktv/bienban');
@@ -105,7 +105,7 @@ const KTVLapBienBan: React.FC = () => {
               type="number"
               className="w-full px-3 py-2 border rounded-lg focus:ring-status-active"
               value={formData.ChiPhiUocTinh}
-              onChange={(e) => setFormData({ ...formData, ChiPhiUocTinh: Number(e.target.value) })}
+              onChange={(e) => setFormData({ ...formData, ChiPhiUocTinh: e.target.value === '' ? '' : Number(e.target.value) })}
               min={0}
             />
           </div>

@@ -60,7 +60,7 @@ const DeviceCategoryManagementPage: React.FC = () => {
         <button
           onClick={() => setShowForm(true)}
           className="flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded text-white shadow-sm transition-colors"
-          style={{ backgroundColor: '#1a237e' }}
+          style={{ backgroundColor: '#26a69a' }}
         >
           <Plus size={15} />
           Thêm loại tài sản
