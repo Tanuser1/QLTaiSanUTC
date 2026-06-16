@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { DoorOpen, Download, AlertTriangle, Monitor, Wrench, CheckCircle2 } from 'lucide-react';
 import apiClient from '../../services/apiClient';
+import type { Room as ApiRoom } from '../../types/Room';
 
 /* ── Types ── */
 interface AssetRow {
@@ -19,7 +20,7 @@ interface RoomStatsData {
 }
 
 interface Dept { id: number; name: string; }
-interface Room { id: number; name: string; building: string; deptId: number }
+interface RoomOption { id: number; name: string; building: string; deptId: number | null }
 
 /* ── Helpers ── */
 const STATUS_LABELS: Record<number, { text: string; color: string }> = {
@@ -31,10 +32,8 @@ const STATUS_LABELS: Record<number, { text: string; color: string }> = {
   0: { text: 'Đã thanh lý', color: 'bg-gray-100 text-gray-500' },
 };
 
-function fmtCurrency(n: number) {
-  if (!n) return '0 ₫';
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)} tỷ ₫`;
-  if (n >= 1_000_000)     return `${(n / 1_000_000).toFixed(1)} tr ₫`;
+function fmtCurrency(value: number | string | null | undefined) {
+  const n = Number(value) || 0;
   return n.toLocaleString('vi-VN') + ' ₫';
 }
 
@@ -79,7 +78,7 @@ function exportCSV(rows: AssetRow[], roomName: string) {
 ══════════════════════════════════════════════════════════════ */
 const StatByRoomPage: React.FC = () => {
   const [depts, setDepts] = useState<Dept[]>([]);
-  const [rooms, setRooms] = useState<Room[]>([]);
+  const [rooms, setRooms] = useState<RoomOption[]>([]);
   const [selectedDeptId, setSelectedDeptId] = useState<string>('');
   const [selectedRoomId, setSelectedRoomId] = useState<string>('');
 
@@ -94,12 +93,13 @@ const StatByRoomPage: React.FC = () => {
       apiClient.get('/phong?limit=1000') // fetch all rooms
     ]).then(([resKhoa, resPhong]) => {
       setDepts((resKhoa.data.data as Dept[]) ?? []);
-      setRooms((resPhong.data.data.items as any[]).map(p => ({
+      const apiRooms = (resPhong.data.data.items as ApiRoom[]) ?? [];
+      setRooms(apiRooms.map(p => ({
         id: p.id,
         name: p.name,
         building: p.building,
         deptId: p.departmentId
-      })) ?? []);
+      })));
     }).catch(() => {});
   }, []);
 

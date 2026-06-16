@@ -47,10 +47,8 @@ const RESULT_CONFIG: Record<number, { label: string; color: string; bg: string; 
   3: { label: 'Cần thay thế',     color: '#b45309', bg: '#fef3c7', icon: '⚠' },
 };
 
-function fmtCurrency(n: number) {
-  if (!n) return '0 ₫';
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)} tỷ ₫`;
-  if (n >= 1_000_000)     return `${(n / 1_000_000).toFixed(1)} tr ₫`;
+function fmtCurrency(value: number | string | null | undefined) {
+  const n = Number(value) || 0;
   return n.toLocaleString('vi-VN') + ' ₫';
 }
 

@@ -18,10 +18,10 @@ const STATUS_LABELS: Record<string, string> = {
   pending: 'Chờ tiếp nhận',
   assigned: 'Đã phân công',
   inspecting: 'Đang kiểm tra',
-  awaitingApproval: 'Chờ duyệt BB',
+  awaitingApproval: 'Chờ duyệt biên bản',
   approved: 'Đang sửa chữa',
   completed: 'Hoàn thành',
-  rejected: 'Đã từ chối',
+  rejected: 'Từ chối',
 };
 
 const STATUS_COLORS: Record<string, string> = {

@@ -4,7 +4,7 @@ import {
   ArrowLeft, Edit2, Trash2, MapPin, Package, Wrench,
   ShoppingCart, Cpu, Tag, Building2, User, Phone,
   Calendar, ShieldCheck, DollarSign, History, Box,
-  AlertCircle, CheckCircle, XCircle, Plus, X,
+  AlertCircle, AlertTriangle, CheckCircle, Clock, TrendingDown, XCircle, Plus, X,
 } from 'lucide-react';
 import { taiSanService } from '../../services/taiSanService';
 import type { ApiAsset, RepairHistory, ComponentLink } from '../../types/Asset';
@@ -103,6 +103,68 @@ const Row: React.FC<{ label: string; value?: string | number | null; mono?: bool
 /* ════════════════════════════════════════════════════
    AssetEditModal
 ════════════════════════════════════════════════════ */
+interface DepreciationRowProps {
+  depreciatedValue: number | null;
+  depreciationRate: number | null;
+  depreciationMonths: number | null;
+  depreciationRemaining: number | null;
+  status: string;
+}
+
+const DepreciationRow: React.FC<DepreciationRowProps> = ({
+  depreciatedValue,
+  depreciationRate,
+  depreciationMonths,
+  depreciationRemaining,
+  status,
+}) => {
+  if (depreciatedValue == null) return null;
+
+  const rate = depreciationRate ?? 0;
+  const isLiquidation = status === 'pendingLiquidation';
+  const isFullyDepreciated = rate >= 100;
+  const isNearEnd = rate >= 80;
+
+  let colorClass = 'text-[#191c1d]';
+  let icon: React.ReactNode = null;
+  let tooltip = depreciationMonths
+    ? `Khấu hao đường thẳng / ${depreciationMonths} tháng`
+    : 'Khấu hao đường thẳng';
+
+  if (isLiquidation) {
+    colorClass = 'text-orange-600';
+    icon = <AlertTriangle size={13} className="text-orange-500" />;
+    tooltip = 'Tham khảo giá thanh lý - tài sản đang chờ thanh lý';
+  } else if (isFullyDepreciated) {
+    colorClass = 'text-red-600';
+    icon = <TrendingDown size={13} className="text-red-500" />;
+    tooltip = 'Đã khấu hao hết, giá trị còn lại = 0';
+  } else if (isNearEnd) {
+    colorClass = 'text-amber-600';
+    icon = <Clock size={13} className="text-amber-500" />;
+  }
+
+  return (
+    <div className="flex items-start justify-between py-1.5 border-b border-[#f5f5f5] gap-3">
+      <span className="text-[12px] text-outline shrink-0 w-32 flex items-center gap-1.5">
+        Giá trị còn lại
+        {icon}
+      </span>
+      <span className={`text-[13px] text-right font-medium flex-1 ${colorClass}`} title={tooltip}>
+        <span className="block">{fmtMoney(depreciatedValue)}</span>
+        {depreciationRate != null && (
+          <span className="block text-[11px] font-normal text-outline">
+            {depreciationRate}% đã khấu hao
+            {depreciationRemaining != null && depreciationRemaining > 0
+              ? ` · còn ${depreciationRemaining} tháng`
+              : ''}
+          </span>
+        )}
+      </span>
+    </div>
+  );
+};
+
 const AssetEditModal: React.FC<{
   asset:   ApiAsset;
   onClose: () => void;
@@ -352,6 +414,7 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
   const [deleting, setDeleting] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [liquidating, setLiquidating] = useState(false);
+  const [movingToLiquidationWarehouse, setMovingToLiquidationWarehouse] = useState(false);
 
   const loadAsset = useCallback(() => {
     setLoading(true);
@@ -382,7 +445,11 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
     const reason = window.prompt('Nhập lý do thanh lý:', 'Thiết bị không còn khả năng sử dụng');
     if (!reason?.trim()) return;
 
-    const priceInput = window.prompt('Nhập giá thanh lý (VNĐ):', '0');
+    const suggestedPrice = asset.depreciatedValue ?? 0;
+    const priceInput = window.prompt(
+      `Nhập giá thanh lý (VNĐ):\nGiá trị còn lại theo khấu hao: ${fmtMoney(suggestedPrice)}`,
+      String(suggestedPrice)
+    );
     if (priceInput === null) return;
 
     setLiquidating(true);
@@ -397,6 +464,22 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
       alert(e instanceof Error ? e.message : 'Thanh lý thất bại');
     } finally {
       setLiquidating(false);
+    }
+  };
+
+  const handleMoveToLiquidationWarehouse = async () => {
+    if (!asset) return;
+    if (!window.confirm('Xác nhận nhập thiết bị này vào kho chờ thanh lý?')) return;
+
+    setMovingToLiquidationWarehouse(true);
+    try {
+      await taiSanService.moveToLiquidationWarehouse(asset.id);
+      await loadAsset();
+      alert('Đã nhập kho chờ thanh lý');
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : 'Nhập kho chờ thanh lý thất bại');
+    } finally {
+      setMovingToLiquidationWarehouse(false);
     }
   };
 
@@ -426,6 +509,9 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
   const ss         = STATUS_STYLE[asset.status] ?? STATUS_STYLE['active'];
   const components = asset.components   ?? [];
   const repairs    = asset.repairHistory ?? [];
+  const isInLiquidationWarehouse = asset.isLiquidationWarehouse;
+  const canMoveToLiquidationWarehouse =
+    asset.status === 'pendingLiquidation' && asset.roomId !== null && !isInLiquidationWarehouse;
 
   return (
     <div className="p-8 flex flex-col gap-4" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -439,7 +525,16 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
           <ArrowLeft size={16} /> Quay lại danh sách
         </button>
         <div className="flex items-center gap-2">
-          {asset.status === 'pendingLiquidation' && (
+          {canMoveToLiquidationWarehouse && (
+            <button
+              onClick={handleMoveToLiquidationWarehouse}
+              disabled={movingToLiquidationWarehouse}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold rounded-lg border border-[#92400e] text-[#92400e] hover:bg-[#fffbeb] transition-colors disabled:opacity-60"
+            >
+              <Package size={14} /> {movingToLiquidationWarehouse ? 'Đang nhập kho...' : 'Nhập kho chờ thanh lý'}
+            </button>
+          )}
+          {asset.status === 'pendingLiquidation' && isInLiquidationWarehouse && (
             <button
               onClick={handleCompleteLiquidation}
               disabled={liquidating}
@@ -530,6 +625,15 @@ export const AssetDetailView: React.FC<AssetDetailViewProps> = ({ assetId, onBac
           <Row label="Năm sản xuất"  value={asset.manufactureYear} />
           <Row label="Ngày nhập"     value={fmt(asset.purchaseDate)} />
           <Row label="Bảo hành"      value={asset.warrantyMonths ? `${asset.warrantyMonths} tháng` : null} />
+          {asset.status !== 'liquidated' && (
+            <DepreciationRow
+              depreciatedValue={asset.depreciatedValue}
+              depreciationRate={asset.depreciationRate}
+              depreciationMonths={asset.depreciationMonths}
+              depreciationRemaining={asset.depreciationRemaining}
+              status={asset.status}
+            />
+          )}
           <Row label="Nguyên giá"    value={fmtMoney(asset.price)} />
         </Card>
 

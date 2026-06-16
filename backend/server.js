@@ -104,6 +104,11 @@ app.use((err, req, res, next) => {
 // Start server
 // ============================================================
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`✅ Server QLTaiSanUTC đang chạy tại http://localhost:${PORT}`);
-});
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`✅ Server QLTaiSanUTC đang chạy tại http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

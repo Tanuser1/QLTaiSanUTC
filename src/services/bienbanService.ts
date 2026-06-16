@@ -17,12 +17,12 @@ export const bienbanService = {
     return data.data;
   },
 
-  async approve(id: number | string, payload: { QuyetDinh: 'DongY' | 'TuChoi'; KinhPhiDuyet?: number; GhiChu?: string }): Promise<RepairReport> {
+  async approve(id: number | string, payload: { QuyetDinh: 'DongY' | 'TuChoi'; GhiChu?: string }): Promise<RepairReport> {
     const { data } = await apiClient.put(`/bienban/${id}/duyet`, payload);
     return data.data;
   },
 
-  async complete(id: number | string, payload: { ChiPhi?: number; MoTa?: string; KetQua?: number }) {
+  async complete(id: number | string, payload: { ChiPhi?: number; MoTa?: string; KetQua?: 1 | 2 | 3 }) {
     const { data } = await apiClient.put(`/bienban/${id}/hoan-thanh`, payload);
     return data;
   },

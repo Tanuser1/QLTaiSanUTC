@@ -34,10 +34,8 @@ function roomTypeLabel(t: string | null) {
   return ROOM_TYPE_LABEL[t] ?? t;
 }
 
-function fmtCurrency(n: number) {
-  if (!n) return '0 ₫';
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)} tỷ ₫`;
-  if (n >= 1_000_000)     return `${(n / 1_000_000).toFixed(0)} tr ₫`;
+function fmtCurrency(value: number | string | null | undefined) {
+  const n = Number(value) || 0;
   return n.toLocaleString('vi-VN') + ' ₫';
 }
 

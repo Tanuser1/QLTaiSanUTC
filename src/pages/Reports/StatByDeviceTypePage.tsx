@@ -44,16 +44,9 @@ const GROUP_COLOR: Record<string, string> = {
 function groupLabel(g: string)  { return GROUP_LABEL[g]  ?? g; }
 function groupColor(g: string)  { return GROUP_COLOR[g]  ?? '#94a3b8'; }
 
-function fmtCurrency(n: number) {
-  if (!n) return '0 ₫';
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)} tỷ ₫`;
-  if (n >= 1_000_000)     return `${(n / 1_000_000).toFixed(0)} tr ₫`;
+function fmtCurrency(value: number | string | null | undefined) {
+  const n = Number(value) || 0;
   return n.toLocaleString('vi-VN') + ' ₫';
-}
-
-function pct(part: number, total: number) {
-  if (!total) return '0%';
-  return `${Math.round((part / total) * 100)}%`;
 }
 
 /* ── Export to CSV (Excel-compatible, UTF-8 BOM) ── */
@@ -262,7 +255,7 @@ const StatByDeviceTypePage: React.FC = () => {
             <tbody>
               {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-16 text-center text-sm text-outline">
+                  <td colSpan={9} className="py-16 text-center text-sm text-outline">
                     Không có dữ liệu
                   </td>
                 </tr>
@@ -365,11 +358,6 @@ const StatByDeviceTypePage: React.FC = () => {
                   </td>
                   <td className="px-4 py-3 text-right text-sm font-bold">
                     {fmtCurrency(totals.totalValue)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="text-xs text-outline">
-                      {pct(totals.active, totals.total)}
-                    </span>
                   </td>
                 </tr>
               </tfoot>

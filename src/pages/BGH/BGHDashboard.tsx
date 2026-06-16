@@ -10,8 +10,13 @@ const PROPOSAL_LABEL: Record<string, string> = {
   ThanhLy: 'Thanh lý',
 };
 
-const fmtCurrency = (n: number) =>
-  n.toLocaleString('vi-VN') + ' đ';
+type MoneyValue = number | string | null | undefined;
+
+const fmtCurrency = (value: MoneyValue) =>
+  `${(Number(value) || 0).toLocaleString('vi-VN')} đ`;
+
+const fmtActualCost = (value: MoneyValue) =>
+  value === null || value === undefined ? '—' : fmtCurrency(value);
 
 const fmtDate = (s: string) =>
   new Date(s).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -20,18 +25,17 @@ const fmtDate = (s: string) =>
 interface ApproveModalProps {
   report: RepairReport;
   onClose: () => void;
-  onConfirm: (id: number, decision: 'DongY' | 'TuChoi', cost: number, note: string) => Promise<void>;
+  onConfirm: (id: number, decision: 'DongY' | 'TuChoi', note: string) => Promise<void>;
 }
 const ApproveModal: React.FC<ApproveModalProps> = ({ report, onClose, onConfirm }) => {
   const [decision, setDecision] = useState<'DongY' | 'TuChoi'>('DongY');
-  const [cost, setCost] = useState(String(report.estimatedCost));
   const [note, setNote] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const handleConfirm = async () => {
     if (decision === 'TuChoi' && !note.trim()) { alert('Vui lòng nhập lý do từ chối.'); return; }
     setIsSaving(true);
-    await onConfirm(report.id, decision, Number(cost) || 0, note);
+    await onConfirm(report.id, decision, note);
     setIsSaving(false);
   };
 
@@ -48,7 +52,7 @@ const ApproveModal: React.FC<ApproveModalProps> = ({ report, onClose, onConfirm 
         <div className="px-6 py-4 bg-[#f8f9fa] text-sm space-y-1 border-b border-gray-100">
           <p><span className="text-gray-500">KTV lập:</span> <span className="font-medium">{report.technicianName ?? '—'}</span></p>
           <p><span className="text-gray-500">Đề xuất:</span> <span className="font-medium">{PROPOSAL_LABEL[report.proposal] ?? report.proposal}</span></p>
-          <p><span className="text-gray-500">Chi phí ước tính:</span> <span className="font-semibold text-amber-600">{fmtCurrency(report.estimatedCost)}</span></p>
+          <p><span className="text-gray-500">Kinh phí đề xuất:</span> <span className="font-semibold text-amber-600">{fmtCurrency(report.estimatedCost)}</span></p>
           <p><span className="text-gray-500">Chi tiết hỏng:</span> <span>{report.damageDetail}</span></p>
         </div>
 
@@ -72,19 +76,6 @@ const ApproveModal: React.FC<ApproveModalProps> = ({ report, onClose, onConfirm 
               <XCircle size={16} /> Từ chối
             </button>
           </div>
-
-          {decision === 'DongY' && (
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Kinh phí duyệt (VNĐ)</label>
-              <input
-                type="number"
-                min={0}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-green-500"
-                value={cost}
-                onChange={e => setCost(e.target.value)}
-              />
-            </div>
-          )}
 
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">
@@ -137,6 +128,7 @@ const HistoryRow: React.FC<{ report: RepairReport }> = ({ report }) => {
       <td className="px-4 py-3 text-sm">{PROPOSAL_LABEL[report.proposal] ?? report.proposal}</td>
       <td className="px-4 py-3 text-sm">{report.technicianName ?? '—'}</td>
       <td className="px-4 py-3 text-sm font-medium">{fmtCurrency(report.estimatedCost)}</td>
+      <td className="px-4 py-3 text-sm font-medium">{fmtActualCost(report.actualCost)}</td>
       <td className="px-4 py-3"><StatusBadge status={report.status} /></td>
       <td className="px-4 py-3 text-sm text-gray-500">{fmtDate(report.createdAt)}</td>
     </tr>
@@ -176,9 +168,9 @@ const BGHDashboard: React.FC = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const handleConfirmApprove = async (id: number, decision: 'DongY' | 'TuChoi', cost: number, note: string) => {
+  const handleConfirmApprove = async (id: number, decision: 'DongY' | 'TuChoi', note: string) => {
     try {
-      await bienbanService.approve(id, { QuyetDinh: decision, KinhPhiDuyet: cost, GhiChu: note });
+      await bienbanService.approve(id, { QuyetDinh: decision, GhiChu: note });
       setModalReport(null);
       fetchAll();
     } catch {
@@ -243,7 +235,7 @@ const BGHDashboard: React.FC = () => {
             </div>
           ) : (
             <table className="w-full">
-              {tableHead(['Mã BB', 'Chi tiết hỏng', 'Đề xuất', 'KTV lập', 'Chi phí ước tính', 'Ngày lập', 'Hành động'])}
+              {tableHead(['Mã BB', 'Chi tiết hỏng', 'Đề xuất', 'KTV lập', 'Kinh phí đề xuất', 'Ngày lập', 'Hành động'])}
               <tbody className="divide-y divide-gray-100">
                 {pending.map(r => (
                   <tr key={r.id} className="hover:bg-amber-50/30 transition-colors">
@@ -277,7 +269,7 @@ const BGHDashboard: React.FC = () => {
             </div>
           ) : (
             <table className="w-full">
-              {tableHead(['Mã BB', 'Chi tiết hỏng', 'Đề xuất', 'KTV lập', 'Chi phí ước tính', 'Kết quả', 'Ngày lập'])}
+              {tableHead(['Mã BB', 'Chi tiết hỏng', 'Đề xuất', 'KTV lập', 'Kinh phí đề xuất', 'Kinh phí thực tế', 'Kết quả', 'Ngày lập'])}
               <tbody className="divide-y divide-gray-100">
                 {history.map(r => (
                   <HistoryRow

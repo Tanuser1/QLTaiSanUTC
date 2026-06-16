@@ -19,6 +19,7 @@ export interface RepairReport {
   damageDetail: string;
   proposal: RepairProposal;
   estimatedCost: number;
+  actualCost: number | null;
   image: string | null;
   status: RepairReportStatus;
   note: string | null;

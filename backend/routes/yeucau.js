@@ -30,6 +30,35 @@ const BASE_SELECT = `
     LEFT JOIN NguoiDung nx ON nx.MaNguoiDung = yc.NguoiXuLy
 `;
 
+const OPEN_REQUEST_STATUSES = [1, 2, 3, 4, 5];
+
+async function setAssetStatusIfTrackable(assetId, status) {
+    await db.query(
+        `UPDATE TaiSan SET TrangThai = ? WHERE MaTaiSan = ? AND TrangThai NOT IN (0, 5)`,
+        [status, assetId]
+    );
+}
+
+async function hasOtherOpenRequests(assetId, requestId) {
+    const [[{ openCount }]] = await db.query(
+        `SELECT COUNT(*) AS openCount
+         FROM YeuCauHoTro
+         WHERE MaTaiSan = ?
+           AND MaYeuCau <> ?
+           AND TrangThai IN (${OPEN_REQUEST_STATUSES.map(() => '?').join(',')})`,
+        [assetId, requestId, ...OPEN_REQUEST_STATUSES]
+    );
+    return Number(openCount) > 0;
+}
+
+async function restoreAssetActiveIfNoOpenRequests(assetId, requestId) {
+    if (await hasOtherOpenRequests(assetId, requestId)) return;
+    await db.query(
+        `UPDATE TaiSan SET TrangThai = 1 WHERE MaTaiSan = ? AND TrangThai IN (3, 4)`,
+        [assetId]
+    );
+}
+
 // ─── GET /api/yeucau ─────────────────────────────────────────────────────────
 /**
  * Lấy danh sách yêu cầu — filter theo vai trò:
@@ -123,7 +152,7 @@ router.post('/', checkRole('GiaoVien', 'Admin'), async (req, res) => {
         }
 
         const [[ts]] = await db.query(
-            `SELECT MaTaiSan FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`, [MaTaiSan]
+            `SELECT MaTaiSan, TrangThai FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`, [MaTaiSan]
         );
         if (!ts) return res.status(404).json({ success: false, message: 'Thiết bị không tồn tại' });
 
@@ -132,6 +161,7 @@ router.post('/', checkRole('GiaoVien', 'Admin'), async (req, res) => {
              VALUES (?, ?, ?, ?, ?, 1)`,
             [MaTaiSan, MaNguoiDung, LoaiYeuCau, MoTaLoi, MucDo]
         );
+        await setAssetStatusIfTrackable(MaTaiSan, 3);
 
         const [[newYC]] = await db.query(`${BASE_SELECT} WHERE yc.MaYeuCau = ?`, [result.insertId]);
 
@@ -166,7 +196,7 @@ router.put('/:id/phan-cong', checkRole('Admin'), async (req, res) => {
 
         if (!NguoiXuLy) return res.status(400).json({ success: false, message: 'NguoiXuLy là bắt buộc' });
 
-        const [[yc]] = await db.query(`SELECT MaYeuCau, TrangThai FROM YeuCauHoTro WHERE MaYeuCau = ?`, [id]);
+        const [[yc]] = await db.query(`SELECT MaYeuCau, MaTaiSan, TrangThai FROM YeuCauHoTro WHERE MaYeuCau = ?`, [id]);
         if (!yc) return res.status(404).json({ success: false, message: 'Không tìm thấy yêu cầu' });
         if (yc.TrangThai > 2) {
             return res.status(409).json({ success: false, message: 'Yêu cầu đã được xử lý, không thể phân công lại' });
@@ -182,6 +212,7 @@ router.put('/:id/phan-cong', checkRole('Admin'), async (req, res) => {
             `UPDATE YeuCauHoTro SET NguoiXuLy = ?, TrangThai = 2, NgayXuLy = NOW() WHERE MaYeuCau = ?`,
             [NguoiXuLy, id]
         );
+        await setAssetStatusIfTrackable(yc.MaTaiSan, 3);
 
         // Thông báo cho KTV
         await db.query(
@@ -208,7 +239,7 @@ router.put('/:id/nhan', checkRole('KyThuat'), async (req, res) => {
         const { MaNguoiDung } = req.user;
 
         const [[yc]] = await db.query(
-            `SELECT MaYeuCau, TrangThai, NguoiXuLy FROM YeuCauHoTro WHERE MaYeuCau = ?`, [id]
+            `SELECT MaYeuCau, MaTaiSan, TrangThai, NguoiXuLy FROM YeuCauHoTro WHERE MaYeuCau = ?`, [id]
         );
         if (!yc) return res.status(404).json({ success: false, message: 'Không tìm thấy yêu cầu' });
         if (yc.NguoiXuLy !== MaNguoiDung) {
@@ -221,6 +252,7 @@ router.put('/:id/nhan', checkRole('KyThuat'), async (req, res) => {
         await db.query(
             `UPDATE YeuCauHoTro SET TrangThai = 3 WHERE MaYeuCau = ?`, [id]
         );
+        await setAssetStatusIfTrackable(yc.MaTaiSan, 4);
 
         const [[updated]] = await db.query(`${BASE_SELECT} WHERE yc.MaYeuCau = ?`, [id]);
         res.json({ success: true, message: 'Đã xác nhận nhận yêu cầu, bắt đầu kiểm tra', data: mapSupportRequest(updated) });
@@ -242,10 +274,16 @@ router.put('/:id/tu-choi', checkRole('Admin'), async (req, res) => {
 
         if (!LyDoTuChoi) return res.status(400).json({ success: false, message: 'Cần ghi rõ lý do từ chối' });
 
+        const [[yc]] = await db.query(
+            `SELECT MaYeuCau, MaTaiSan FROM YeuCauHoTro WHERE MaYeuCau = ?`, [id]
+        );
+        if (!yc) return res.status(404).json({ success: false, message: 'KhÃ´ng tÃ¬m tháº¥y yÃªu cáº§u' });
+
         await db.query(
             `UPDATE YeuCauHoTro SET TrangThai = 9, LyDoTuChoi = ? WHERE MaYeuCau = ?`,
             [LyDoTuChoi, id]
         );
+        await restoreAssetActiveIfNoOpenRequests(yc.MaTaiSan, id);
 
         const [[updated]] = await db.query(`${BASE_SELECT} WHERE yc.MaYeuCau = ?`, [id]);
         res.json({ success: true, message: 'Đã từ chối yêu cầu', data: mapSupportRequest(updated) });
@@ -292,10 +330,7 @@ router.put('/:id/dong-yeu-cau', checkRole('KyThuat'), async (req, res) => {
         );
         
         // Cũng nên đổi trạng thái thiết bị thành 1 (Đang dùng) nếu trước đó là 3 (Hỏng)
-        await db.query(
-            `UPDATE TaiSan SET TrangThai = 1 WHERE MaTaiSan = ? AND TrangThai IN (3, 4)`,
-            [yc.MaTaiSan]
-        );
+        await restoreAssetActiveIfNoOpenRequests(yc.MaTaiSan, id);
 
         const [[updated]] = await db.query(`${BASE_SELECT} WHERE yc.MaYeuCau = ?`, [id]);
         res.json({ success: true, message: 'Đã đóng yêu cầu', data: mapSupportRequest(updated) });

@@ -34,7 +34,7 @@ async function sinhMaQuanLy(maLoai) {
 const SYSTEM_WAREHOUSE_NAME = 'Kho quản trị thiết bị';
 const SYSTEM_WAREHOUSE_BUILDING = 'Kho quản trị';
 
-async function getSystemWarehouseRoomId() {
+async function getSystemWarehouseRoomId({ createIfMissing = true } = {}) {
     const [[exactRoom]] = await db.query(
         `SELECT MaPhong FROM Phong
          WHERE IsDeleted = 0 AND LoaiPhong = 'Kho' AND TenPhong = ?
@@ -51,12 +51,54 @@ async function getSystemWarehouseRoomId() {
     );
     if (anyWarehouse) return anyWarehouse.MaPhong;
 
+    if (!createIfMissing) return null;
+
     const [result] = await db.query(
         `INSERT INTO Phong (MaKhoa, TenPhong, TenToaNha, Tang, LoaiPhong, GhiChu)
          VALUES (NULL, ?, ?, 1, 'Kho', ?)`,
         [SYSTEM_WAREHOUSE_NAME, SYSTEM_WAREHOUSE_BUILDING, 'Kho hệ thống dùng cho thiết bị chờ thanh lý']
     );
     return result.insertId;
+}
+
+async function isSystemWarehouseRoom(roomId) {
+    if (!roomId) return false;
+    const warehouseRoomId = await getSystemWarehouseRoomId({ createIfMissing: false });
+    return Number(roomId) === Number(warehouseRoomId);
+}
+
+async function mapAssetWithLiquidationWarehouse(row) {
+    if (!row) return null;
+    return mapAsset({
+        ...row,
+        IsLiquidationWarehouse: await isSystemWarehouseRoom(row.MaPhong),
+    });
+}
+
+async function ensurePendingLiquidation(assetId, userId, reason, note) {
+    const [[pending]] = await db.query(
+        `SELECT MaThanhLy FROM ThanhLy
+         WHERE MaTaiSan = ? AND TrangThai = 1
+         ORDER BY MaThanhLy DESC
+         LIMIT 1`,
+        [assetId]
+    );
+
+    if (pending) {
+        await db.query(
+            `UPDATE ThanhLy
+             SET LyDoThanhLy = ?, GhiChu = COALESCE(?, GhiChu)
+             WHERE MaThanhLy = ?`,
+            [reason, note || null, pending.MaThanhLy]
+        );
+        return;
+    }
+
+    await db.query(
+        `INSERT INTO ThanhLy (MaTaiSan, LyDoThanhLy, TrangThai, NgayNhapKho, NguoiLap, GhiChu)
+         VALUES (?, ?, 1, CURDATE(), ?, ?)`,
+        [assetId, reason, userId, note || null]
+    );
 }
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
@@ -133,7 +175,7 @@ router.get('/:id', async (req, res) => {
 
         const [[ts]] = await db.query(
             `SELECT ts.*,
-                    lt.TenLoai, lt.NhomLoai, lt.KyHieu,
+                    lt.TenLoai, lt.NhomLoai, lt.KyHieu, lt.ThoiGianKhauHao,
                     p.TenPhong, p.TenToaNha, p.Tang, p.LoaiPhong,
                     k.MaKhoa, k.TenKhoa,
                     nd.HoTen  AS NguoiSuDung, nd.Email AS EmailNguoiSuDung,
@@ -170,7 +212,14 @@ router.get('/:id', async (req, res) => {
             [id]
         );
 
-        res.json({ success: true, data: mapAsset({ ...ts, LinhKien: linhKien, LichSuSuaChua: lichSuSuaChua }) });
+        res.json({
+            success: true,
+            data: await mapAssetWithLiquidationWarehouse({
+                ...ts,
+                LinhKien: linhKien,
+                LichSuSuaChua: lichSuSuaChua,
+            }),
+        });
     } catch (error) {
         console.error('[TAISAN GET ONE]', error);
         res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
@@ -222,7 +271,7 @@ router.post('/', adminOnly, async (req, res) => {
         );
 
         const [[newTs]] = await db.query(`SELECT * FROM TaiSan WHERE MaTaiSan = ?`, [result.insertId]);
-        res.status(201).json({ success: true, message: 'Thêm thiết bị thành công', data: mapAsset(newTs) });
+        res.status(201).json({ success: true, message: 'Thêm thiết bị thành công', data: await mapAssetWithLiquidationWarehouse(newTs) });
     } catch (error) {
         console.error('[TAISAN POST]', error);
         res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
@@ -259,12 +308,6 @@ router.put('/:id', adminOnly, async (req, res) => {
         if (TrangThai       !== undefined) { fields.push('TrangThai = ?');        values.push(TrangThai); }
         if (MaNguoiSuDung   !== undefined) { fields.push('MaNguoiSuDung = ?');   values.push(MaNguoiSuDung); }
 
-        if (Number(TrangThai) === 5) {
-            const warehouseRoomId = await getSystemWarehouseRoomId();
-            fields.push('MaPhong = ?', 'MaNguoiSuDung = ?');
-            values.push(warehouseRoomId, null);
-        }
-
         if (fields.length === 0) {
             return res.status(400).json({ success: false, message: 'Không có trường nào cần cập nhật' });
         }
@@ -273,7 +316,7 @@ router.put('/:id', adminOnly, async (req, res) => {
         await db.query(`UPDATE TaiSan SET ${fields.join(', ')} WHERE MaTaiSan = ?`, values);
 
         const [[updated]] = await db.query(`SELECT * FROM TaiSan WHERE MaTaiSan = ?`, [id]);
-        res.json({ success: true, message: 'Cập nhật thiết bị thành công', data: mapAsset(updated) });
+        res.json({ success: true, message: 'Cập nhật thiết bị thành công', data: await mapAssetWithLiquidationWarehouse(updated) });
     } catch (error) {
         console.error('[TAISAN PUT]', error);
         res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
@@ -363,7 +406,7 @@ router.post('/:id/gan-phong', adminOnly, async (req, res) => {
         if (!MaPhong) return res.status(400).json({ success: false, message: 'MaPhong là bắt buộc' });
 
         const [[ts]] = await db.query(
-            `SELECT MaTaiSan, TrangThai FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`, [id]
+            `SELECT MaTaiSan, MaPhong, TrangThai FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`, [id]
         );
         if (!ts) return res.status(404).json({ success: false, message: 'Không tìm thấy thiết bị' });
         if (ts.TrangThai === 0) {
@@ -385,7 +428,7 @@ router.post('/:id/gan-phong', adminOnly, async (req, res) => {
              FROM TaiSan ts JOIN Phong p ON p.MaPhong = ts.MaPhong
              WHERE ts.MaTaiSan = ?`, [id]
         );
-        res.json({ success: true, message: 'Gán thiết bị vào phòng thành công', data: mapAsset(updated) });
+        res.json({ success: true, message: 'Gán thiết bị vào phòng thành công', data: await mapAssetWithLiquidationWarehouse(updated) });
     } catch (error) {
         console.error('[TAISAN GAN PHONG]', error);
         res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
@@ -438,6 +481,46 @@ router.post('/:id/thanh-ly', adminOnly, async (req, res) => {
             return res.status(409).json({ success: false, message: 'Thiết bị đã được thanh lý rồi' });
         }
 
+        await ensurePendingLiquidation(id, req.user.MaNguoiDung, LyDoThanhLy, GhiChu);
+        await db.query(
+            `UPDATE TaiSan SET TrangThai = 5 WHERE MaTaiSan = ?`,
+            [id]
+        );
+
+        const [[updated]] = await db.query(
+            `SELECT ts.*, p.TenPhong, p.TenToaNha
+             FROM TaiSan ts
+             LEFT JOIN Phong p ON p.MaPhong = ts.MaPhong
+             WHERE ts.MaTaiSan = ?`,
+            [id]
+        );
+
+        res.json({ success: true, message: 'Đã chuyển thiết bị sang trạng thái chờ thanh lý', data: await mapAssetWithLiquidationWarehouse(updated) });
+    } catch (error) {
+        console.error('[TAISAN THANH LY]', error);
+        res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
+    }
+});
+
+/**
+ * POST /api/taisan/:id/nhap-kho-thanh-ly
+ */
+router.post('/:id/nhap-kho-thanh-ly', adminOnly, async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const [[ts]] = await db.query(
+            `SELECT MaTaiSan, MaPhong, TrangThai FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`,
+            [id]
+        );
+        if (!ts) return res.status(404).json({ success: false, message: 'Không tìm thấy thiết bị' });
+        if (ts.TrangThai !== 5) {
+            return res.status(409).json({ success: false, message: 'Chỉ có thể nhập kho thiết bị đang chờ thanh lý' });
+        }
+        if (await isSystemWarehouseRoom(ts.MaPhong)) {
+            return res.status(409).json({ success: false, message: 'Thiết bị đã ở kho chờ thanh lý' });
+        }
+
         const warehouseRoomId = await getSystemWarehouseRoomId();
         await db.query(
             `UPDATE TaiSan SET MaPhong = ?, MaNguoiSuDung = NULL, TrangThai = 5 WHERE MaTaiSan = ?`,
@@ -452,9 +535,9 @@ router.post('/:id/thanh-ly', adminOnly, async (req, res) => {
             [id]
         );
 
-        res.json({ success: true, message: 'Đã chuyển thiết bị vào kho chờ thanh lý', data: mapAsset(updated) });
+        res.json({ success: true, message: 'Đã nhập kho chờ thanh lý', data: await mapAssetWithLiquidationWarehouse(updated) });
     } catch (error) {
-        console.error('[TAISAN THANH LY]', error);
+        console.error('[TAISAN NHAP KHO THANH LY]', error);
         res.status(500).json({ success: false, message: 'Lỗi server', error: error.message });
     }
 });
@@ -473,7 +556,7 @@ router.post('/:id/hoan-tat-thanh-ly', adminOnly, async (req, res) => {
         }
 
         const [[ts]] = await db.query(
-            `SELECT MaTaiSan, TrangThai FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`, [id]
+            `SELECT MaTaiSan, MaPhong, TrangThai FROM TaiSan WHERE MaTaiSan = ? AND IsDeleted = 0`, [id]
         );
         if (!ts) return res.status(404).json({ success: false, message: 'Không tìm thấy thiết bị' });
         if (ts.TrangThai === 0) {
@@ -481,6 +564,12 @@ router.post('/:id/hoan-tat-thanh-ly', adminOnly, async (req, res) => {
         }
         if (ts.TrangThai !== 5) {
             return res.status(409).json({ success: false, message: 'Chỉ có thể hoàn tất thanh lý thiết bị đang chờ thanh lý' });
+        }
+        if (!(await isSystemWarehouseRoom(ts.MaPhong))) {
+            return res.status(409).json({
+                success: false,
+                message: 'Thiết bị phải được nhập kho chờ thanh lý trước khi hoàn tất thanh lý'
+            });
         }
 
         const [[pending]] = await db.query(

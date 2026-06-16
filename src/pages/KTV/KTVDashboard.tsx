@@ -15,10 +15,10 @@ const getApiErrorMessage = (error: unknown, fallback: string) => {
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Chờ tiếp nhận',
-  assigned: 'Mới phân công',
+  assigned: 'Đã phân công',
   inspecting: 'Đang kiểm tra',
-  awaitingApproval: 'Chờ duyệt',
-  approved: 'Đang xử lý',
+  awaitingApproval: 'Chờ duyệt biên bản',
+  approved: 'Đang sửa chữa',
   completed: 'Hoàn thành',
   rejected: 'Từ chối',
 };

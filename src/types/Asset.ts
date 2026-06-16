@@ -37,6 +37,7 @@ export interface ApiAsset {
   categoryCode:    string | null;
   roomId:          number | null;
   roomName:        string | null;
+  isLiquidationWarehouse: boolean;
   building:        string | null;
   floor:           number | null;
   departmentId:    number | null;
@@ -48,6 +49,10 @@ export interface ApiAsset {
   supplierName:    string | null;
   supplierPhone:   string | null;
   price:           number;
+  depreciatedValue:      number | null;
+  depreciationMonths:    number | null;
+  depreciationRate:      number | null;
+  depreciationRemaining: number | null;
   specs:           Record<string, unknown> | null;
   image:           string | null;
   qrCode:          string | null;

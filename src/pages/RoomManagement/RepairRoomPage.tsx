@@ -32,6 +32,11 @@ const getApiErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
+type MoneyValue = number | string | null | undefined;
+
+const formatCurrency = (value: MoneyValue) => `${(Number(value) || 0).toLocaleString('vi-VN')} đ`;
+const formatActualCost = (value: MoneyValue) => value === null || value === undefined ? '-' : formatCurrency(value);
+
 const RepairRoomPage: React.FC = () => {
   const [reports, setReports] = useState<RepairReport[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -43,7 +48,6 @@ const RepairRoomPage: React.FC = () => {
     id: number | null;
     decision: 'DongY' | 'TuChoi';
   }>({ open: false, id: null, decision: 'DongY' });
-  const [approveKinhPhi, setApproveKinhPhi] = useState('0');
   const [approveGhiChu, setApproveGhiChu] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -65,7 +69,6 @@ const RepairRoomPage: React.FC = () => {
 
   const openApproveModal = (id: number, decision: 'DongY' | 'TuChoi') => {
     setApproveModal({ open: true, id, decision });
-    setApproveKinhPhi('0');
     setApproveGhiChu('');
   };
 
@@ -80,7 +83,6 @@ const RepairRoomPage: React.FC = () => {
     try {
       await bienbanService.approve(approveModal.id, {
         QuyetDinh: approveModal.decision,
-        KinhPhiDuyet: approveModal.decision === 'DongY' ? Number(approveKinhPhi) : undefined,
         GhiChu: approveGhiChu || undefined,
       });
       fetchReports();
@@ -104,9 +106,14 @@ const RepairRoomPage: React.FC = () => {
       render: (item) => PROPOSAL_LABELS[item.proposal] || item.proposal
     },
     {
-      header: 'Kinh phí ước tính',
+      header: 'Kinh phí đề xuất',
       accessor: 'estimatedCost',
-      render: (item) => `${item.estimatedCost.toLocaleString('vi-VN')} đ`
+      render: (item) => formatCurrency(item.estimatedCost)
+    },
+    {
+      header: 'Kinh phí thực tế',
+      accessor: 'actualCost',
+      render: (item) => formatActualCost(item.actualCost)
     },
     {
       header: 'Trạng thái',
@@ -198,21 +205,6 @@ const RepairRoomPage: React.FC = () => {
               <button onClick={closeApproveModal} className="text-gray-500 hover:text-gray-700 text-xl font-bold">&times;</button>
             </div>
             <form onSubmit={handleApproveSubmit} className="p-5 space-y-4">
-              {isDongY && (
-                <div>
-                  <label className="block text-sm font-medium text-[#191c1d] mb-1">
-                    Kinh phí duyệt (VNĐ) *
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    className="w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-                    value={approveKinhPhi}
-                    onChange={(e) => setApproveKinhPhi(e.target.value)}
-                    required
-                  />
-                </div>
-              )}
               <div>
                 <label className="block text-sm font-medium text-[#191c1d] mb-1">
                   {isDongY ? 'Ghi chú thêm (không bắt buộc)' : 'Lý do từ chối *'}

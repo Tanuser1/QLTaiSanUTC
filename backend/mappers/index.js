@@ -153,8 +153,50 @@ function mapRoom(row) {
 /**
  * TaiSan → asset  (+ joined fields from LoaiTaiSan, Phong, NguoiDung, NhaCungCap)
  */
+function parseAssetDate(value) {
+    if (!value) return null;
+    if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+
+    const raw = String(value);
+    const normalized = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00Z` : raw;
+    const date = new Date(normalized);
+    return isNaN(date.getTime()) ? null : date;
+}
+
+function calculateDepreciation(row, price) {
+    const depreciationMonths = Number(row.ThoiGianKhauHao) || 0;
+    const purchaseDate = parseAssetDate(row.NgayNhap);
+
+    if (depreciationMonths <= 0 || !purchaseDate || price <= 0) {
+        return {
+            depreciatedValue: null,
+            depreciationMonths: null,
+            depreciationRate: null,
+            depreciationRemaining: null,
+        };
+    }
+
+    const today = new Date();
+    const usedMonths = Math.max(0,
+        (today.getFullYear() - purchaseDate.getFullYear()) * 12
+        + (today.getMonth() - purchaseDate.getMonth())
+    );
+    const monthlyDepreciation = price / depreciationMonths;
+    const depreciatedAmount = Math.min(price, Math.round(monthlyDepreciation * usedMonths));
+
+    return {
+        depreciatedValue: Math.max(0, price - depreciatedAmount),
+        depreciationMonths,
+        depreciationRate: Math.min(100, Math.round((usedMonths / depreciationMonths) * 100)),
+        depreciationRemaining: Math.max(0, depreciationMonths - usedMonths),
+    };
+}
+
 function mapAsset(row) {
     if (!row) return null;
+    const price = Number(row.Gia) || 0;
+    const depreciation = calculateDepreciation(row, price);
+
     return {
         id:              row.MaTaiSan,
         code:            row.MaQuanLy,
@@ -165,7 +207,11 @@ function mapAsset(row) {
         roomId:          row.MaPhong         ?? null,
         userId:          row.MaNguoiSuDung   ?? null,
         invoiceId:       row.MaHoaDon        ?? null,
-        price:           row.Gia,
+        price,
+        depreciatedValue:       depreciation.depreciatedValue,
+        depreciationMonths:     depreciation.depreciationMonths,
+        depreciationRate:       depreciation.depreciationRate,
+        depreciationRemaining:  depreciation.depreciationRemaining,
         specs:           (() => {
             const raw = row.ThongSoKyThuat;
             if (!raw) return null;
@@ -186,6 +232,7 @@ function mapAsset(row) {
         categoryGroup:   row.NhomLoai        ?? null,
         categoryCode:    row.KyHieu          ?? null,
         roomName:        row.TenPhong        ?? null,
+        isLiquidationWarehouse: Boolean(row.IsLiquidationWarehouse),
         building:        row.TenToaNha       ?? null,
         floor:           row.Tang            ?? null,
         assignedTo:      row.NguoiSuDung     ?? null,
@@ -292,7 +339,8 @@ function mapRepairReport(row) {
         technicianId:   row.MaKTV,
         damageDetail:   row.ChiTietHong,
         proposal:       row.DeXuat,
-        estimatedCost:  row.ChiPhiUocTinh,
+        estimatedCost:  Number(row.ChiPhiUocTinh) || 0,
+        actualCost:     row.ChiPhiThucTe === undefined || row.ChiPhiThucTe === null ? null : Number(row.ChiPhiThucTe),
         image:          row.HinhAnh         ?? null,
         status:         REPORT_STATUS[row.TrangThai] ?? row.TrangThai,
         note:           row.GhiChu          ?? null,

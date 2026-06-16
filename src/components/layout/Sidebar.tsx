@@ -43,7 +43,7 @@ type NavGroup = {
    STATIC NAV (cấu trúc cố định, không phụ thuộc context)
 ───────────────────────────────────────────────────────────── */
 const STATIC_NAV: NavGroup[] = [
-  { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard' },
+  { label: 'Tổng quan', icon: LayoutDashboard, to: '/dashboard' },
 
   // [slot 1] 'Thiết bị' sẽ được ghép động từ DeviceCategoryContext
 

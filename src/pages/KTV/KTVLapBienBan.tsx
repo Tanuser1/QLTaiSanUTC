@@ -96,11 +96,11 @@ const KTVLapBienBan: React.FC = () => {
             >
               <option value="SuaChua">Sửa chữa</option>
               <option value="ThayMoi">Thay linh kiện mới</option>
-              <option value="ThanhLy">Thanh lý (Không thể sửa)</option>
+              <option value="ThanhLy">Đề xuất thanh lý</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Chi phí ước tính (VNĐ)</label>
+            <label className="block text-sm font-medium mb-1">Kinh phí đề xuất (VNĐ)</label>
             <input 
               type="number"
               className="w-full px-3 py-2 border rounded-lg focus:ring-status-active"

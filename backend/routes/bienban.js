@@ -21,13 +21,55 @@ const BASE_SELECT = `
            kt.HoTen AS TenKTV,
            yc.MaTaiSan, yc.MaNguoiBao, yc.LoaiYeuCau,
            ts.MaQuanLy, ts.TenTaiSan,
-           p.TenPhong, p.TenToaNha
+           p.TenPhong, p.TenToaNha,
+           (
+             SELECT ls.ChiPhi
+             FROM LichSuSuaChua ls
+             WHERE ls.MaBienBan = bb.MaBienBan
+             ORDER BY ls.MaSuaChua DESC
+             LIMIT 1
+           ) AS ChiPhiThucTe
     FROM BienBanSuaChua bb
     LEFT JOIN YeuCauHoTro yc ON yc.MaYeuCau  = bb.MaYeuCau
     LEFT JOIN NguoiDung   kt ON kt.MaNguoiDung = bb.MaKTV
     LEFT JOIN TaiSan      ts ON ts.MaTaiSan    = yc.MaTaiSan
     LEFT JOIN Phong        p ON p.MaPhong      = ts.MaPhong
 `;
+
+async function setAssetStatusIfTrackable(assetId, status) {
+    await db.query(
+        `UPDATE TaiSan SET TrangThai = ? WHERE MaTaiSan = ? AND TrangThai NOT IN (0, 5)`,
+        [status, assetId]
+    );
+}
+
+async function ensurePendingLiquidation(assetId, requestId, userId, reason) {
+    const [[pending]] = await db.query(
+        `SELECT MaThanhLy FROM ThanhLy
+         WHERE MaTaiSan = ? AND TrangThai = 1
+         ORDER BY MaThanhLy DESC
+         LIMIT 1`,
+        [assetId]
+    );
+
+    if (pending) {
+        await db.query(
+            `UPDATE ThanhLy
+             SET MaYeuCau = COALESCE(MaYeuCau, ?),
+                 LyDoThanhLy = ?,
+                 GhiChu = COALESCE(GhiChu, ?)
+             WHERE MaThanhLy = ?`,
+            [requestId, reason, reason, pending.MaThanhLy]
+        );
+        return;
+    }
+
+    await db.query(
+        `INSERT INTO ThanhLy (MaTaiSan, MaYeuCau, LyDoThanhLy, TrangThai, NgayNhapKho, NguoiLap, GhiChu)
+         VALUES (?, ?, ?, 1, CURDATE(), ?, ?)`,
+        [assetId, requestId, reason, userId, reason]
+    );
+}
 
 // ─── GET /api/bienban ─────────────────────────────────────────────────────────
 /**
@@ -146,7 +188,7 @@ router.post('/', checkRole('KyThuat', 'Admin'), async (req, res) => {
         }
 
         const [[yc]] = await db.query(
-            `SELECT MaYeuCau, TrangThai, MaNguoiBao FROM YeuCauHoTro WHERE MaYeuCau = ?`, [MaYeuCau]
+            `SELECT MaYeuCau, TrangThai, MaNguoiBao, MaTaiSan FROM YeuCauHoTro WHERE MaYeuCau = ?`, [MaYeuCau]
         );
         if (!yc) return res.status(404).json({ success: false, message: 'Yêu cầu hỗ trợ không tồn tại' });
         if (![2, 3].includes(yc.TrangThai)) {
@@ -161,6 +203,7 @@ router.post('/', checkRole('KyThuat', 'Admin'), async (req, res) => {
 
         // Cập nhật YC → TrangThai 4 (chờ duyệt biên bản)
         await db.query(`UPDATE YeuCauHoTro SET TrangThai = 4 WHERE MaYeuCau = ?`, [MaYeuCau]);
+        await setAssetStatusIfTrackable(yc.MaTaiSan, 4);
 
         // Thông báo cho Admin + BGH
         await db.query(
@@ -187,12 +230,12 @@ router.post('/', checkRole('KyThuat', 'Admin'), async (req, res) => {
 // ─── PUT /api/bienban/:id/duyet ───────────────────────────────────────────────
 /**
  * Admin hoặc BGH phê duyệt / từ chối kinh phí
- * Body: { QuyetDinh: 'DongY'|'TuChoi', KinhPhiDuyet?, GhiChu? }
+ * Body: { QuyetDinh: 'DongY'|'TuChoi', GhiChu? }
  */
 router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
     try {
         const { id } = req.params;
-        const { QuyetDinh, KinhPhiDuyet, GhiChu } = req.body;
+        const { QuyetDinh, GhiChu } = req.body;
         const { MaNguoiDung, VaiTro } = req.user;
 
         if (!QuyetDinh || !['DongY', 'TuChoi'].includes(QuyetDinh)) {
@@ -200,9 +243,10 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
         }
 
         const [[bb]] = await db.query(
-            `SELECT MaBienBan, TrangThai, MaYeuCau, MaKTV, ChiPhiUocTinh
-             FROM BienBanSuaChua
-             WHERE MaBienBan = ?`,
+            `SELECT bb.MaBienBan, bb.TrangThai, bb.MaYeuCau, bb.MaKTV, bb.ChiPhiUocTinh, yc.MaTaiSan
+             FROM BienBanSuaChua bb
+             LEFT JOIN YeuCauHoTro yc ON yc.MaYeuCau = bb.MaYeuCau
+             WHERE bb.MaBienBan = ?`,
             [id]
         );
         if (!bb) return res.status(404).json({ success: false, message: 'Không tìm thấy biên bản' });
@@ -213,18 +257,17 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
         // Kiểm tra hạn mức phê duyệt của Admin (<= 500,000 VND)
         if (VaiTro === 'Admin') {
             if (bb.ChiPhiUocTinh > 500000) {
-                return res.status(403).json({ success: false, message: 'Kinh phí ước tính trên 500.000đ. Vui lòng chuyển lên Ban Giám Hiệu phê duyệt.' });
-            }
-            if (QuyetDinh === 'DongY' && KinhPhiDuyet > 500000) {
-                return res.status(403).json({ success: false, message: 'Admin chỉ được phép duyệt kinh phí tối đa 500.000đ.' });
+                return res.status(403).json({ success: false, message: 'Kinh phí đề xuất trên 500.000đ. Vui lòng chuyển lên Ban Giám Hiệu phê duyệt.' });
             }
         }
+
+        const approvedCost = QuyetDinh === 'DongY' ? bb.ChiPhiUocTinh : null;
 
         // Ghi phê duyệt
         await db.query(
             `INSERT INTO PheDuyetKinhPhi (MaBienBan, NguoiDuyet, VaiTroDuyet, QuyetDinh, KinhPhiDuyet, GhiChu)
              VALUES (?, ?, ?, ?, ?, ?)`,
-            [id, MaNguoiDung, VaiTro, QuyetDinh, KinhPhiDuyet || null, GhiChu || null]
+            [id, MaNguoiDung, VaiTro, QuyetDinh, approvedCost, GhiChu || null]
         );
 
         const newBBStatus = QuyetDinh === 'DongY' ? 2 : 3;
@@ -233,14 +276,16 @@ router.put('/:id/duyet', checkRole('Admin', 'BGH'), async (req, res) => {
         // Cập nhật YC → TrangThai 5 (đã duyệt, đang xử lý) hoặc revert về 3 (đang kiểm tra)
         if (QuyetDinh === 'DongY') {
             await db.query(`UPDATE YeuCauHoTro SET TrangThai = 5 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
+            await setAssetStatusIfTrackable(bb.MaTaiSan, 4);
         } else {
             // Khi từ chối → KTV được phép sửa lại biên bản
             await db.query(`UPDATE YeuCauHoTro SET TrangThai = 3 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
+            await setAssetStatusIfTrackable(bb.MaTaiSan, 4);
         }
 
         // Thông báo cho KTV
         const noiDung = QuyetDinh === 'DongY'
-            ? `Biên bản #${id} đã được duyệt với kinh phí ${(KinhPhiDuyet || 0).toLocaleString('vi-VN')}đ`
+            ? `Biên bản #${id} đã được duyệt với kinh phí ${(approvedCost || 0).toLocaleString('vi-VN')}đ`
             : `Biên bản #${id} bị từ chối. Lý do: ${GhiChu || 'Không ghi rõ'}`;
 
         await db.query(
@@ -277,7 +322,10 @@ router.put('/:id/sua-lai', checkRole('KyThuat'), async (req, res) => {
         }
 
         const [[bb]] = await db.query(
-            `SELECT MaBienBan, MaKTV, MaYeuCau, TrangThai FROM BienBanSuaChua WHERE MaBienBan = ?`, [id]
+            `SELECT bb.MaBienBan, bb.MaKTV, bb.MaYeuCau, bb.TrangThai, yc.MaTaiSan
+             FROM BienBanSuaChua bb
+             LEFT JOIN YeuCauHoTro yc ON yc.MaYeuCau = bb.MaYeuCau
+             WHERE bb.MaBienBan = ?`, [id]
         );
         if (!bb) return res.status(404).json({ success: false, message: 'Không tìm thấy biên bản' });
         if (bb.MaKTV !== MaNguoiDung) {
@@ -297,6 +345,7 @@ router.put('/:id/sua-lai', checkRole('KyThuat'), async (req, res) => {
 
         // Đưa Yêu cầu về trạng thái 4 (chờ duyệt biên bản)
         await db.query(`UPDATE YeuCauHoTro SET TrangThai = 4 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
+        await setAssetStatusIfTrackable(bb.MaTaiSan, 4);
 
         // Thông báo cho Admin + BGH biết có biên bản cần duyệt lại
         await db.query(
@@ -330,6 +379,11 @@ router.put('/:id/hoan-thanh', checkRole('KyThuat', 'Admin'), async (req, res) =>
         const { id } = req.params;
         const { ChiPhi = 0, MoTa, KetQua = 1 } = req.body;
         const { MaNguoiDung, VaiTro } = req.user;
+        const ketQuaNumber = Number(KetQua);
+
+        if (![1, 2, 3].includes(ketQuaNumber)) {
+            return res.status(400).json({ success: false, message: 'KetQua phai la 1, 2 hoac 3' });
+        }
 
         const [[bb]] = await db.query(
             `SELECT bb.MaBienBan, bb.MaKTV, bb.MaYeuCau, bb.TrangThai, yc.MaTaiSan
@@ -347,14 +401,26 @@ router.put('/:id/hoan-thanh', checkRole('KyThuat', 'Admin'), async (req, res) =>
         }
 
         // Ghi lịch sử sửa chữa
+        if (bb.TrangThai !== 2) {
+            return res.status(409).json({ success: false, message: 'Bien ban phai duoc duyet truoc khi hoan thanh' });
+        }
+
         await db.query(
             `INSERT INTO LichSuSuaChua (MaTaiSan, MaYeuCau, MaBienBan, NgaySua, ChiPhi, MoTa, NguoiSuaChua, KetQua)
              VALUES (?, ?, ?, CURDATE(), ?, ?, ?, ?)`,
-            [bb.MaTaiSan, bb.MaYeuCau, id, ChiPhi, MoTa || null, MaNguoiDung, KetQua]
+            [bb.MaTaiSan, bb.MaYeuCau, id, ChiPhi, MoTa || null, MaNguoiDung, ketQuaNumber]
         );
 
         // Cập nhật trạng thái tài sản, Yêu cầu và Biên bản
-        const newAssetStatus = KetQua === 1 ? 1 : (KetQua === 3 ? 5 : 3);
+        const newAssetStatus = ketQuaNumber === 1 ? 1 : (ketQuaNumber === 3 ? 5 : 3);
+        if (ketQuaNumber === 3) {
+            await ensurePendingLiquidation(
+                bb.MaTaiSan,
+                bb.MaYeuCau,
+                MaNguoiDung,
+                MoTa || 'De xuat thanh ly sau sua chua'
+            );
+        }
         await db.query(`UPDATE TaiSan SET TrangThai = ? WHERE MaTaiSan = ?`, [newAssetStatus, bb.MaTaiSan]);
         await db.query(`UPDATE YeuCauHoTro SET TrangThai = 6 WHERE MaYeuCau = ?`, [bb.MaYeuCau]);
         // ✅ Đánh dấu Biên bản đã hoàn thành (TrangThai = 4) để tránh nhấn nút trùng lặp

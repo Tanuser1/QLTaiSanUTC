@@ -43,6 +43,11 @@ export const taiSanService = {
     return data.data as ApiAsset;
   },
 
+  async moveToLiquidationWarehouse(id: number | string): Promise<ApiAsset> {
+    const { data } = await apiClient.post(`/taisan/${id}/nhap-kho-thanh-ly`);
+    return data.data as ApiAsset;
+  },
+
   async completeLiquidation(id: number | string, payload: { LyDoThanhLy: string; GiaThanhLy?: number; GhiChu?: string }): Promise<void> {
     await apiClient.post(`/taisan/${id}/hoan-tat-thanh-ly`, payload);
   },
